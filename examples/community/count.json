@@ -1,0 +1,8 @@
+{
+  "format": "paarlauf-template-v1",
+  "name": "Ziffern zählen",
+  "function": "solve",
+  "task": "Zähle die ASCII-Ziffern 0 bis 9 im übergebenen String.",
+  "source": "function solve(input) {}",
+  "checks": "[{\"input\":\"ab3.73\",\"expected\":3},{\"input\":\"\",\"expected\":0},{\"input\":\"１2\",\"expected\":1}]"
+}

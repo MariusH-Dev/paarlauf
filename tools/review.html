@@ -1,91 +1,195 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
-<title>Paarlauf · Blinded review</title>
-<style>
-*{box-sizing:border-box}body{max-width:1340px;margin:6vh auto;padding:0 3vw;background:#101722;color:#f5f8fc;font:16px/1.5 system-ui}
-h1{font-size:clamp(24px,4vw,40px);margin:0}p,output{color:#becde3}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
-section{padding:18px;border:1px solid #3a4b64;border-radius:12px;background:#1a2535}video{display:block;width:100%;aspect-ratio:16/9;background:black;margin:12px 0}
-input,button{font:inherit;max-width:100%;accent-color:#6bf2cb}button{padding:8px 18px;border:none;border-radius:8px;background:#6bf2cb;color:#172135;cursor:pointer}
-input[type=text],input[type=range]{width:100%}input[type=text]{margin-top:8px;padding:8px;border:1px solid #718099;border-radius:5px;background:#101722;color:white}
-footer{display:flex;align-items:center;gap:14px;margin:18px 0;flex-wrap:wrap}output{display:block;min-height:1.6em}
-</style>
-<h1>Blinded review</h1>
-<p>Choose two anonymized MP4 or WebM recordings and enter their expected SHA-256 hashes. Files stay on this device.</p>
-<main></main>
-<footer><button id="load">Verify files</button><button id="play" disabled>Play pair</button>
-<label><input name="sound" type="radio" value="0" checked> Sound A</label>
-<label><input name="sound" type="radio" value="1"> Sound B</label>
-<output></output></footer>
-<input aria-label="Seek both recordings" type="range" min="0" max="60" step="0.01" value="0" disabled>
-<p>Score movement, music, synchronization and coherence separately from 1 to 5 using the frozen rubric. Keep each reviewer's scores in the attempt log.</p>
-<script>
-const $ = s => document.querySelector(s)
-for (const name of ['A','B']) {
-  $('main').insertAdjacentHTML('beforeend', '<section><strong>Recording '+ name +'</strong><video playsinline></video>'+
-    '<input aria-label="File '+name+'" type="file" accept="video/mp4,video/webm">'+
-    '<input aria-label="Digest '+name+'" type="text" placeholder="Expected SHA-256"></section>')
-}
-const videos = [...document.querySelectorAll('video')]
-const play = $('#play'), seek = $('input[type=range]'), note = $('output')
-function sound(){
-  videos.forEach((v,i)=>v.muted=i!==Number($('input:checked').value))
-}
-function pause(){
-  videos.forEach(v=>v.pause())
-  play.textContent='Play pair'
-}
-function clearPair(){
-  pause()
-  seek.disabled=play.disabled=true
-  videos.forEach(v=>{URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load()})
-}
-for(const input of document.querySelectorAll('main input')) input.onchange=clearPair
-for(const button of document.querySelectorAll('input[type=radio]')) button.onchange=sound
-$('#load').onclick=async()=>{
-  clearPair()
-  note.textContent='Verifying…'
-  const controls = [...document.querySelectorAll('main input, #load')]
-  controls.forEach(c=>c.disabled=true)
-  try {
-    for(const video of videos){
-      const [picker,hash]=video.parentNode.querySelectorAll('input')
-      const file=picker.files[0]
-      if(!file || !['video/mp4','video/webm'].includes(file.type) || file.size>268435456) throw Error()
-      const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
-      const digest=[...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('')
-      if(digest!==hash.value.trim().toLowerCase()) throw Error()
-      await new Promise((ok,fail)=>{
-        video.onloadedmetadata=ok
-        video.onerror=fail
-        video.src=URL.createObjectURL(file)
-      })
-      if(!Number.isFinite(video.duration) || !video.videoWidth) throw Error()
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:"
+  />
+  <title>Paarlauf · Blinded review</title>
+  <style>
+    * {
+      box-sizing: border-box;
     }
-    seek.max=Math.min(...videos.map(v=>v.duration))
-    seek.value=0
-    seek.disabled=play.disabled=false
-    note.textContent='Verified · playback ends at the shorter duration'
-  } catch {
-    clearPair()
-    note.textContent='Check hashes and file formats (256 MiB maximum per file).'
-  } finally {controls.forEach(c=>c.disabled=false)}
-}
-play.onclick=async()=>{
-  if(videos.some(v=>!v.paused)) return pause()
-  if(videos.some(v=>v.ended)) videos.forEach(v=>v.currentTime=0)
-  sound()
-  try {await Promise.all(videos.map(v=>v.play())); play.textContent='Pause'}
-  catch {pause(); note.textContent='Playback unavailable'}
-}
-seek.oninput=()=>videos.forEach(v=>v.currentTime=Number(seek.value))
-for(const v of videos) v.onended=pause
-setInterval(()=>{
-  const [a,b]=videos
-  if(!a.paused && !b.paused){
-    if(Math.abs(a.currentTime-b.currentTime)>0.08) b.currentTime=a.currentTime
-    seek.value=a.currentTime
-  }
-},100)
-</script></html>
+    body {
+      max-width: 1340px;
+      margin: 6vh auto;
+      padding: 0 3vw;
+      background: #101722;
+      color: #f5f8fc;
+      font: 16px/1.5 system-ui;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 40px);
+      margin: 0;
+    }
+    p,
+    output {
+      color: #becde3;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: 20px;
+    }
+    section {
+      padding: 18px;
+      border: 1px solid #3a4b64;
+      border-radius: 12px;
+      background: #1a2535;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: black;
+      margin: 12px 0;
+    }
+    input,
+    button {
+      font: inherit;
+      max-width: 100%;
+      accent-color: #6bf2cb;
+    }
+    button {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #6bf2cb;
+      color: #172135;
+      cursor: pointer;
+    }
+    input[type='text'],
+    input[type='range'] {
+      width: 100%;
+    }
+    input[type='text'] {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid #718099;
+      border-radius: 5px;
+      background: #101722;
+      color: white;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    output {
+      display: block;
+      min-height: 1.6em;
+    }
+  </style>
+  <h1>Blinded review</h1>
+  <p>
+    Choose two anonymized MP4 or WebM recordings and enter their expected SHA-256 hashes. Files stay on this
+    device.
+  </p>
+  <main></main>
+  <footer>
+    <button id="load">Verify files</button><button id="play" disabled>Play pair</button>
+    <label><input name="sound" type="radio" value="0" checked /> Sound A</label>
+    <label><input name="sound" type="radio" value="1" /> Sound B</label>
+    <output></output>
+  </footer>
+  <input aria-label="Seek both recordings" type="range" min="0" max="60" step="0.01" value="0" disabled />
+  <p>
+    Score movement, music, synchronization and coherence separately from 1 to 5 using the frozen rubric.
+    Keep each reviewer's scores in the attempt log.
+  </p>
+  <script>
+    const $ = (s) => document.querySelector(s)
+    for (const name of ['A', 'B']) {
+      $('main').insertAdjacentHTML(
+        'beforeend',
+        '<section><strong>Recording ' +
+          name +
+          '</strong><video playsinline></video>' +
+          '<input aria-label="File ' +
+          name +
+          '" type="file" accept="video/mp4,video/webm">' +
+          '<input aria-label="Digest ' +
+          name +
+          '" type="text" placeholder="Expected SHA-256"></section>'
+      )
+    }
+    const videos = [...document.querySelectorAll('video')]
+    const play = $('#play'),
+      seek = $('input[type=range]'),
+      note = $('output')
+    function sound() {
+      videos.forEach((v, i) => (v.muted = i !== Number($('input:checked').value)))
+    }
+    function pause() {
+      videos.forEach((v) => v.pause())
+      play.textContent = 'Play pair'
+    }
+    function clearPair() {
+      pause()
+      seek.disabled = play.disabled = true
+      videos.forEach((v) => {
+        URL.revokeObjectURL(v.src)
+        v.removeAttribute('src')
+        v.load()
+      })
+    }
+    for (const input of document.querySelectorAll('main input')) input.onchange = clearPair
+    for (const button of document.querySelectorAll('input[type=radio]')) button.onchange = sound
+    $('#load').onclick = async () => {
+      clearPair()
+      note.textContent = 'Verifying…'
+      const controls = [...document.querySelectorAll('main input, #load')]
+      controls.forEach((c) => (c.disabled = true))
+      try {
+        for (const video of videos) {
+          const [picker, hash] = video.parentNode.querySelectorAll('input')
+          const file = picker.files[0]
+          if (!file || !['video/mp4', 'video/webm'].includes(file.type) || file.size > 268435456)
+            throw Error()
+          const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+          const digest = [...new Uint8Array(bytes)].map((n) => n.toString(16).padStart(2, '0')).join('')
+          if (digest !== hash.value.trim().toLowerCase()) throw Error()
+          await new Promise((ok, fail) => {
+            video.onloadedmetadata = ok
+            video.onerror = fail
+            video.src = URL.createObjectURL(file)
+          })
+          if (!Number.isFinite(video.duration) || !video.videoWidth) throw Error()
+        }
+        seek.max = Math.min(...videos.map((v) => v.duration))
+        seek.value = 0
+        seek.disabled = play.disabled = false
+        note.textContent = 'Verified · playback ends at the shorter duration'
+      } catch {
+        clearPair()
+        note.textContent = 'Check hashes and file formats (256 MiB maximum per file).'
+      } finally {
+        controls.forEach((c) => (c.disabled = false))
+      }
+    }
+    play.onclick = async () => {
+      if (videos.some((v) => !v.paused)) return pause()
+      if (videos.some((v) => v.ended)) videos.forEach((v) => (v.currentTime = 0))
+      sound()
+      try {
+        await Promise.all(videos.map((v) => v.play()))
+        play.textContent = 'Pause'
+      } catch {
+        pause()
+        note.textContent = 'Playback unavailable'
+      }
+    }
+    seek.oninput = () => videos.forEach((v) => (v.currentTime = Number(seek.value)))
+    for (const v of videos) v.onended = pause
+    setInterval(() => {
+      const [a, b] = videos
+      if (!a.paused && !b.paused) {
+        if (Math.abs(a.currentTime - b.currentTime) > 0.08) b.currentTime = a.currentTime
+        seek.value = a.currentTime
+      }
+    }, 100)
+  </script>
+</html>

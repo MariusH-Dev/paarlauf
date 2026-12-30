@@ -1,4 +1,5 @@
-recursive-include docs *.md *.json
+recursive-include docs *.md *.json *.png
 recursive-include examples *.json *.js *.Dockerfile
-recursive-include tests *.py
-recursive-include tools *.mjs *.html *.py
+recursive-include tests *.py *.cjs
+recursive-include tools *.mjs *.html *.py *.cjs
+include install.sh

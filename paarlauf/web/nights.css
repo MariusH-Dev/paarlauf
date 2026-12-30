@@ -1,0 +1,181 @@
+.nightPanel {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.nightPanel .row,
+.nightPanel .nightRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nightPanel h3 {
+  margin: 18px 0 6px;
+}
+.nightPanel .row h3 {
+  margin: 0;
+}
+.nightPanel .small {
+  margin: 6px 0 10px;
+}
+.nightPanel .note {
+  margin: 14px 0;
+}
+.nightPanel .nightRow {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.nightPanel .nightRow > div {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.nightPanel .nightRow p {
+  margin: 2px 0;
+}
+.nightPanel details {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  margin: 12px 0;
+}
+.nightPanel summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.nightPanel fieldset {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  margin: 12px 0;
+}
+.nightPanel fieldset label,
+.nightPanel fieldset input {
+  min-width: 0;
+}
+.nightPanel label {
+  font-size: 13px;
+  font-weight: 550;
+  color: #45516a;
+}
+.nightPanel .nightCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 7px;
+}
+.nightPanel .nightCheck:has(:checked) {
+  background: #f1f3ff;
+}
+.nightPanel .nightCheck input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+.nightPanel .nightChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  max-height: 225px;
+  gap: 5px;
+  overflow: auto;
+  margin: 9px 0;
+  overscroll-behavior: contain;
+}
+.nightPanel .nightPreview {
+  padding: 16px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.nightPanel .nightPreview p {
+  margin: 6px 0;
+}
+.nightPanel pre {
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow: auto;
+  background: #f6f7fb;
+  padding: 10px;
+}
+.nightPanel button.primary {
+  margin: 12px 0 0 auto;
+  white-space: normal;
+}
+.nightPanel .nightWindow {
+  grid-column: 1/-1;
+  margin: 0;
+  color: #41516a;
+}
+.nightPanel .nightCheck,
+.nightPanel button,
+.nightPanel summary,
+.nightPanel input:not([type='checkbox']),
+.nightPanel select {
+  min-height: 44px;
+}
+.nightPanel summary {
+  padding-block: 10px;
+  color: var(--blue);
+}
+.nightPanel input,
+.nightPanel select,
+.nightPanel button {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+.nightPanel .nightPreview {
+  scroll-margin: 20px;
+}
+.nightPanel .nightPreview h3 {
+  line-height: 1.4;
+}
+.nightPanel .nightPreview pre {
+  color: #192337;
+}
+.nightPanel .nightCheck:focus-within {
+  outline: 2px solid #424bdc;
+  outline-offset: -2px;
+}
+.nightPanel .nightCheck input {
+  width: 19px;
+  height: 19px;
+}
+.nightPanel .nightRow .badge {
+  color: #41516a;
+  white-space: normal;
+}
+@media (max-width: 730px) {
+  .nightPanel .nightRow > div {
+    flex: 1 1 100%;
+  }
+  .nightPanel .nightPreview {
+    padding: 12px;
+  }
+  .nightPanel .nightChoices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pl .nightPanel .nightPreview {
+  padding: 20px 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.pl .nightPanel .nightCheck:has(:checked) {
+  background: var(--tintBlue);
+}
+.pl .nightPanel .nightCheck:focus-within {
+  outline-color: var(--blue);
+}
+.pl .nightPanel .nightRow .badge,
+.pl .nightPanel .nightWindow {
+  color: var(--muted);
+}
+.pl .nightPanel h3 {
+  margin: 24px 0 10px;
+}
+.pl .nightPanel .row h3 {
+  margin: 0;
+}

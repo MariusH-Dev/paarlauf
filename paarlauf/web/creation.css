@@ -1,0 +1,293 @@
+.setupModes {
+  margin: 0 auto 20px;
+  max-width: 920px;
+  min-width: 0;
+}
+.setupModes h3 {
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+.setupChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.setupChoices:has([data-mode='ai']) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.setupChoices button {
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  padding: 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.setupChoices button:hover,
+.setupChoices [aria-pressed='true'] {
+  border-color: var(--blue);
+  background: #eff1ff;
+  color: #303bb9;
+}
+.setupChoices .icon {
+  color: var(--blue);
+  margin-top: 1px;
+}
+.setupChoices small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+  line-height: 1.55;
+}
+.setupChosen .setupChoices small,
+.setupChosen > h3 {
+  display: none;
+}
+.setupChosen .setupChoices button {
+  padding: 10px 14px;
+  align-items: center;
+}
+.setupHelp {
+  display: grid;
+  gap: 4px;
+  padding-top: 20px;
+  scroll-margin-top: 12px;
+}
+.setupHelp > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.setupHelp strong {
+  font-size: 19px;
+}
+.setupHelp p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.setupHelp progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--blue);
+  margin-top: 9px;
+}
+.setupOmitted {
+  display: none !important;
+}
+.setupControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.setupControls button {
+  margin: 0;
+}
+.setupControls button.primary,
+#pair .setupControls .setupForward {
+  margin-left: auto;
+}
+#pair .setupControls {
+  margin: 0;
+}
+#pair .setupControls:has(.setupForward:not([hidden])) {
+  flex: 1;
+  justify-content: space-between;
+}
+#pair .setupControls:has(.setupForward:not([hidden])) ~ .spacer {
+  display: none;
+}
+.arPanel form .setupControls .primary {
+  margin-left: auto;
+}
+@media (max-width: 650px) {
+  .setupChoices,
+  .setupChoices:has([data-mode='ai']) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .setupModes .setupChoices button {
+    padding: 12px;
+  }
+  .setupChosen .setupChoices button {
+    padding: 8px 10px;
+  }
+}
+.setupCase {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  background: #f4f6fb;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.setupCase :is(p, small) {
+  grid-column: 1/-1;
+}
+.setupCase button {
+  grid-column: 1/-1;
+  justify-self: start;
+  margin: 0;
+}
+.setupCase small:empty,
+form:not(.setupGuided) .setupCase:not(.hasCase) {
+  display: none;
+}
+@media (max-width: 540px) {
+  .setupCase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.aiWriter {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aiWriter label {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.aiWriter :is(textarea, select, input) {
+  min-width: 0;
+  max-width: 100%;
+}
+.aiWriter .aiHint,
+.aiInfo,
+.aiActions span,
+.aiPreview p {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.aiWriter .aiHint {
+  margin: 4px 0 8px;
+}
+.aiModels {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 14px;
+}
+.aiWriter .confirm {
+  align-items: baseline;
+}
+.aiWriter .confirm input {
+  flex-shrink: 0;
+}
+.aiActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.aiWriter button,
+.aiFile button {
+  margin: 0;
+}
+.aiPreview {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  scroll-margin-top: 16px;
+}
+.aiPreview h4 {
+  margin: 0;
+  font-size: 18px;
+}
+.aiPreview dt {
+  margin: 12px 0 4px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+}
+.aiPreview dd {
+  white-space: pre-wrap;
+  margin: 0;
+  padding: 10px;
+  background: #f4f6fb;
+  border-radius: 8px;
+  max-height: 230px;
+  overflow: auto;
+  font-size: 14px;
+}
+.aiPreview p {
+  margin: 14px 0;
+}
+.aiFile {
+  min-width: 0;
+}
+.aiFile button {
+  font-size: 13px;
+  margin-top: 6px;
+}
+@media (max-width: 650px) {
+  .aiModels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.aiCases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+.aiCases code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+}
+.aiCases strong {
+  font-size: 13px;
+}
+.programLanguages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#pair .programLanguages label {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+#pair .programLanguages label:has(:checked) {
+  background: #eeefff;
+  border-color: #a8acf4;
+  color: #343fc6;
+}
+#pair :is(.programCase, #programA, #programB) {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8f9fc;
+}
+#pair .programCase {
+  margin: 12px 0;
+}
+#pair :is(#programIntro, #programTests) textarea:not([name='task']) {
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+}
+#programConsent {
+  padding: 8px 0 16px;
+}
+#programResults {
+  margin: 22px 0;
+}
+#programResults h2 {
+  margin-bottom: 8px;
+}

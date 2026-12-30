@@ -1,0 +1,946 @@
+[
+  {
+    "name": "Einkaufsliste bündeln",
+    "id": "shopping-list",
+    "difficulty": 3,
+    "criteria": [
+      "Einheitenskalierung",
+      "Gruppierung",
+      "Reihenfolge"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Alltag",
+    "level": "Mittel",
+    "topic": "MorphCook",
+    "url": "https://github.com/TheMorpheus407/morphcook/blob/main/SPEC.md",
+    "summary": "Zutaten vereinheitlichen und passende Mengen zusammenzählen.",
+    "task": "Eingabe ist eine Liste [Name, Menge, Einheit] pro Zutat. Namen trimmen und kleinschreiben. Wandle kg in g, l in ml und EL in ml um (1 EL = 15 ml). g, ml und Stück bleiben unverändert. Summiere gleiche Namen mit gleicher Zieleinheit. Gib wieder eine Liste solcher Dreiergruppen zurück, in Reihenfolge des ersten Auftretens jeder Gruppe. Eingaben sind gültig. Endmengen sind ganzzahlig, runde erst am Ende.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":[[" Reis ",0.5,"kg"],["reis",250,"g"]],"expected":[["reis",750,"g"]]},
+      {"input":[["Öl",2,"EL"],["ÖL",0.1,"l"],["öl",9,"ml"]],"expected":[["öl",139,"ml"]]},
+      {"input":[["Ei",2,"Stück"],["Ei",45,"g"],["EI",1,"Stück"]],"expected":[["ei",3,"Stück"],["ei",45,"g"]]},
+      {"input":[["B",0,"g"],["A",1,"kg"],["b",5,"g"]],"expected":[["b",5,"g"],["a",1000,"g"]]},
+      {"input":[["x",0.5,"EL"],[" x",0.5,"EL"]],"expected":[["x",15,"ml"]]},
+      {"input":[["a|b",1,"l"],["A|b",1,"g"]],"expected":[["a|b",1000,"ml"],["a|b",1,"g"]]}
+    ]
+  },
+  {
+    "name": "Aktivitätszeiten bereinigen",
+    "id": "active-time",
+    "difficulty": 4,
+    "criteria": [
+      "Tagesgrenzen",
+      "Überlappungen",
+      "Abschnitte"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Daten",
+    "level": "Schwer",
+    "topic": "MorphHealth",
+    "url": "https://www.youtube.com/watch?v=pPtrMoBfduQ&t=1424s",
+    "summary": "Überlappende Zeitfenster und Tagesgrenzen korrekt behandeln.",
+    "task": "Eingabe ist eine Liste von Aktivitätsintervallen [Start, Ende] in ganzzahligen Minuten relativ zu Mitternacht. Intervalle sind halboffen, unsortiert und können vor dem Tag beginnen oder danach enden. Schneide auf [0,1440) zu, ignoriere leere oder rückwärts laufende Intervalle. Zähle jede aktive Minute nur einmal. Gib [aktive Minuten insgesamt, längster zusammenhängender aktiver Abschnitt in Minuten, Anzahl Abschnitte] zurück. Direkt aneinandergrenzende Intervalle bilden einen Abschnitt.",
+    "wall_s": 180,
+    "workflow": "self-check",
+    "checks": [
+      {"input":[],"expected":[0,0,0]},
+      {"input":[[5,10],[0,5],[1,8]],"expected":[10,10,1]},
+      {"input":[[-10,1],[1439,1600]],"expected":[2,1,2]},
+      {"input":[[9,4],[12,12],[-4,-2],[1440,1500]],"expected":[0,0,0]},
+      {"input":[[10,12],[0,3],[1,2],[9,16],[20,23]],"expected":[13,7,3]},
+      {"input":[[0,1440],[10,20],[0,1440]],"expected":[1440,1440,1]},
+      {"input":[[0,2],[4,6],[2,4],[7,10]],"expected":[9,6,2]}
+    ]
+  },
+  {
+    "name": "Pixelbild komprimieren",
+    "id": "pixel-runs",
+    "difficulty": 3,
+    "criteria": [
+      "Bytekodierung",
+      "Aufteilung langer Folgen"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Grafik",
+    "level": "Mittel",
+    "topic": "MorphDemo",
+    "url": "https://www.youtube.com/watch?v=pPtrMoBfduQ&t=1327s",
+    "summary": "Ein Schwarz-Weiß-Bild in begrenzte Lauflängen zerlegen.",
+    "task": "Eingabe ist eine Liste gleich langer Zeichenketten mit Pixeln 0 oder 1. Kodiere jede Zeile getrennt als Liste von Bytes (Zahlen). Ein Byte steht für eine maximale Folge gleicher Pixel. Das oberste Bit ist die Farbe, die restlichen sieben Bits sind die Anzahl (1 bis 127). Teile längere Folgen in möglichst viele volle 127er-Blöcke und ggf. einen Rest. Gib eine Liste der kodierten Zeilen zurück.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":[""],"expected":[[]]},
+      {"input":["01","10"],"expected":[[1,129],[129,1]]},
+      {"input":["1110001"],"expected":[[131,3,129]]},
+      {"input":["1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"],"expected":[[255]]},
+      {"input":["00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],"expected":[[127,1]]},
+      {"input":["1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110"],"expected":[[255,255,129,1]]},
+      {"input":["00","00"],"expected":[[2],[2]]}
+    ]
+  },
+  {
+    "name": "Skelett auf Zyklen prüfen",
+    "id": "skeleton-tree",
+    "difficulty": 4,
+    "criteria": [
+      "Zyklenerkennung",
+      "Wurzeln",
+      "Knotentiefe"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Graphen",
+    "level": "Schwer",
+    "topic": "MorphRig",
+    "url": "https://www.youtube.com/watch?v=pPtrMoBfduQ&t=2350s",
+    "summary": "Elternketten eines 3D-Rigs validieren und die Tiefe bestimmen.",
+    "task": "Eingabe ist ein Array von Elternindizes eines Skeletts. Jeder Index ist ein Knochen. Genau eine Wurzel hat den Elternwert -1, alle anderen Werte müssen gültige ganzzahlige Array-Indizes sein. Jeder Knochen muss über seine Eltern die Wurzel erreichen. Gib bei ungültigen Daten null zurück. Sonst liefere ein Array der Tiefen in Eingabereihenfolge, die Wurzel hat Tiefe 0. Die Eltern können vor oder hinter ihren Kindern stehen.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":null},
+      {"input":[-1],"expected":[0]},
+      {"input":[2,0,-1,1],"expected":[1,2,0,3]},
+      {"input":[-1,2,1],"expected":null},
+      {"input":[-1,1],"expected":null},
+      {"input":[-1,-1],"expected":null},
+      {"input":[0],"expected":null},
+      {"input":[-1,2],"expected":null},
+      {"input":[-1,"0"],"expected":null},
+      {"input":[1,2,3,-1,2],"expected":[3,2,1,0,2]},
+      {"input":[-1,0.5],"expected":null}
+    ]
+  },
+  {
+    "name": "Das k-größte Element",
+    "id": "kth-value",
+    "difficulty": 1,
+    "criteria": [
+      "Rang mit Duplikaten",
+      "Ungültiges k"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 30,
+    "category": "Algorithmen",
+    "level": "Leicht",
+    "topic": "Coding Challenge #3",
+    "url": "https://www.youtube.com/watch?v=VYVlXnbXhaQ",
+    "summary": "Rangfolge mit Duplikaten, negativen Zahlen und ungültigen Rängen.",
+    "task": "Eingabe ist ein Objekt mit values (Liste ganzer Zahlen) und k. Gib die k-größte Zahl zurück, wobei jede Wiederholung einen Platz zählt. Der größte Wert steht auf Platz 1. Gib null zurück, wenn k keine ganze Zahl ist oder außerhalb der Rangliste liegt.",
+    "wall_s": 60,
+    "workflow": "direct",
+    "checks": [
+      {"input":{"values":[1,2,3,4,5],"k":2},"expected":4},
+      {"input":{"values":[8,8,7],"k":2},"expected":8},
+      {"input":{"values":[-2,-10,-1],"k":3},"expected":-10},
+      {"input":{"values":[1,11,3],"k":1},"expected":11},
+      {"input":{"values":[],"k":1},"expected":null},
+      {"input":{"values":[2],"k":0},"expected":null},
+      {"input":{"values":[2],"k":"1"},"expected":null},
+      {"input":{"values":[2,1],"k":1.5},"expected":null}
+    ]
+  },
+  {
+    "name": "Trefferbereich suchen",
+    "id": "hit-range",
+    "difficulty": 2,
+    "criteria": [
+      "Erster und letzter Treffer",
+      "Fehlender Wert"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Algorithmen",
+    "level": "Mittel",
+    "topic": "Coding Challenge #2",
+    "url": "https://www.youtube.com/watch?v=GldayZtzes0",
+    "summary": "Ersten und letzten Treffer in sortierten Daten finden.",
+    "task": "Eingabe ist ein Objekt mit values (aufsteigend sortierte ganze Zahlen mit möglichen Wiederholungen) und target (ganze Zahl). Gib die nullbasierten Indizes des ersten und letzten Treffers als [erster, letzter] zurück. Ohne Treffer ist die Rückgabe [-1,-1].",
+    "wall_s": 90,
+    "workflow": "direct",
+    "checks": [
+      {"input":{"values":[],"target":0},"expected":[-1,-1]},
+      {"input":{"values":[1],"target":1},"expected":[0,0]},
+      {"input":{"values":[1,1,1],"target":1},"expected":[0,2]},
+      {"input":{"values":[-6,-3,-3,-1],"target":-3},"expected":[1,2]},
+      {"input":{"values":[1,2,4],"target":3},"expected":[-1,-1]},
+      {"input":{"values":[1,4,4],"target":4},"expected":[1,2]}
+    ]
+  },
+  {
+    "name": "Küchentimer abspielen",
+    "id": "kitchen-timer",
+    "difficulty": 4,
+    "criteria": [
+      "Zustandsübergänge",
+      "Alarme",
+      "Reset"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Zustände",
+    "level": "Schwer",
+    "topic": "MorphCook",
+    "url": "https://github.com/TheMorpheus407/morphcook/blob/main/SPEC.md",
+    "summary": "Pause, Fortsetzen und Ablauf in einer Ereignisfolge simulieren.",
+    "task": "Eingabe {seconds, events} mit Startdauer als positive ganze Zahl und einer Liste aus \"start\", \"pause\", \"reset\" und nichtnegativen ganzen Zahlen für verstrichene Sekunden. Anfangs pausiert der Timer mit voller Dauer. \"start\" startet oder setzt fort, sofern Restzeit vorhanden ist. \"reset\" setzt pausiert auf volle Dauer zurück. Zeit vergeht nur während der Timer läuft. Beim Erreichen von 0 stoppt er und zählt einen Alarm. Reset löscht keine gezählten Alarme. Gib [Restzeit, läuft als Boolean, Anzahl Alarme] zurück.",
+    "wall_s": 150,
+    "workflow": "direct",
+    "checks": [
+      {"input":{"seconds":5,"events":[]},"expected":[5,false,0]},
+      {"input":{"seconds":5,"events":[2,"start",2,"pause",5]},"expected":[3,false,0]},
+      {"input":{"seconds":5,"events":["start",2,"start",3,"start",3]},"expected":[0,false,1]},
+      {"input":{"seconds":1,"events":["start",10,"reset","start",1]},"expected":[0,false,2]},
+      {"input":{"seconds":2,"events":["start",1,"reset",2]},"expected":[2,false,0]},
+      {"input":{"seconds":4,"events":["start",1,"pause",4,"start",2]},"expected":[1,true,0]}
+    ]
+  },
+  {
+    "name": "Tonspuren mischen",
+    "id": "track-mix",
+    "difficulty": 3,
+    "criteria": [
+      "Zeitversatz",
+      "Übersteuerung",
+      "Stille"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Audio",
+    "level": "Mittel",
+    "topic": "MorphDemo",
+    "url": "https://www.youtube.com/watch?v=pPtrMoBfduQ&t=1327s",
+    "summary": "Zeitversetzte Samples mischen und erst am Ende begrenzen.",
+    "task": "Eingabe ist eine Liste von Tonspuren [Startindex, Samples]. Der Startindex ist eine nichtnegative ganze Zahl, Samples ist eine Liste ganzer Zahlen von -128 bis 127. Addiere alle überlappenden Spuren pro Index. Begrenze jede Summe erst nach dem Mischen auf [-128,127]. Die Ausgabe beginnt bei Index 0, füllt Lücken mit Nullen und endet beim letzten vorhandenen Sample. Ignoriere leere Spuren vollständig.",
+    "wall_s": 90,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":[[5,[]]],"expected":[]},
+      {"input":[[2,[50,0]]],"expected":[0,0,50,0]},
+      {"input":[[0,[127,127]],[1,[5]]],"expected":[127,127]},
+      {"input":[[0,[-120]],[0,[-30]]],"expected":[-128]},
+      {"input":[[1,[100]],[1,[90]],[1,[-70]]],"expected":[0,120]},
+      {"input":[[3,[-3]],[0,[1,2]],[7,[]]],"expected":[1,2,0,-3]}
+    ]
+  },
+  {
+    "name": "Rezeptsuche filtern",
+    "id": "recipe-filter",
+    "difficulty": 2,
+    "criteria": [
+      "Suchwörter",
+      "Tag-Abgleich"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Text",
+    "level": "Mittel",
+    "topic": "MorphCook",
+    "url": "https://github.com/TheMorpheus407/morphcook/blob/main/SPEC.md",
+    "summary": "Suchwörter mit mehreren Pflicht-Tags kombinieren.",
+    "task": "Eingabe {recipes, query, tags}. recipes enthält Paare [Titel, Liste von Tags]. Liefere die nullbasierten Indizes der passenden Rezepte in Eingabereihenfolge. Jedes durch Leerraum getrennte Suchwort aus query muss als Teilstring im Titel vorkommen, in beliebiger Reihenfolge. Jeder angeforderte Tag muss als ganzer Tag vorhanden sein. Ignoriere Groß- und Kleinschreibung. Leere Filter schränken nichts ein.",
+    "wall_s": 90,
+    "workflow": "direct",
+    "checks": [
+      {"input":{"recipes":[],"query":"","tags":[]},"expected":[]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":" ","tags":[]},"expected":[0,1,2]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":" kUchen  APFEL ","tags":[]},"expected":[0]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":"apfel","tags":["VEGAN","obst"]},"expected":[2]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":"","tags":["SÜß"]},"expected":[0,1]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":"","tags":["veg"]},"expected":[]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":"kuchen","tags":["vegan"]},"expected":[]},
+      {"input":{"recipes":[["Apfel Kuchen",["Süß","Obst"]],["KUCHEN ohne Zucker",["süß"]],["Apfelmus",["Obst","vegan"]]],"query":"apf","tags":["Obst","Obst"]},"expected":[0,2]}
+    ]
+  },
+  {
+    "name": "Kalenderdatum reparieren",
+    "id": "calendar-date",
+    "difficulty": 3,
+    "criteria": [
+      "Datumsformat",
+      "Schaltjahre",
+      "Ungültige Eingaben"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Debugging",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Eine zu großzügige Datumsprüfung für Schaltjahre und Eingabeformate korrigieren.",
+    "task": "Repariere solve. Gib genau dann true zurück, wenn die Eingabe ein String im exakten Format JJJJ-MM-TT mit ASCII-Ziffern und ein gültiges gregorianisches Kalenderdatum der Jahre 0001 bis 9999 ist. Prüfe Schaltjahre auch bei vollen Jahrhunderten. Leerzeichen sind ungültig.",
+    "source": "function solve(input) {\n  return typeof input === 'string' && !Number.isNaN(Date.parse(input))\n}",
+    "wall_s": 120,
+    "workflow": "self-check",
+    "checks": [
+      {"input":"2000-02-29","expected":true},
+      {"input":"1900-02-29","expected":false},
+      {"input":"2024-02-29","expected":true},
+      {"input":"2023-02-29","expected":false},
+      {"input":"2023-04-31","expected":false},
+      {"input":"0001-01-01","expected":true},
+      {"input":"0000-01-01","expected":false},
+      {"input":"2020-1-20","expected":false},
+      {"input":" 2020-01-01","expected":false},
+      {"input":null,"expected":false},
+      {"input":"2026-12-31","expected":true},
+      {"input":"2024-02-29\n","expected":false}
+    ]
+  },
+  {
+    "name": "Bestes Zeitfenster finden",
+    "id": "max-window",
+    "difficulty": 2,
+    "criteria": [
+      "Maximale Summe",
+      "Ungültige Fensterbreite"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Debugging",
+    "level": "Leicht",
+    "topic": "Paarlauf",
+    "summary": "Die größte Summe in einem festen Fenster finden, auch bei Verlusten und am Listenende.",
+    "task": "Korrigiere die Funktion. Eingabe [Werte, k] mit einer Liste ganzer Zahlen und einer ganzen Zahl k. Gib die höchste Summe von genau k unmittelbar aufeinanderfolgenden Werten zurück. Für k kleiner als 1 oder größer als die Anzahl der Werte gib null zurück.",
+    "source": "function solve([values, k]) {\n  let best = 0\n  for (let i = 0; i < values.length - k; i++) {\n    best = Math.max(best, values.slice(i, i + k).reduce((a,b) => a+b, 0))\n  }\n  return best\n}",
+    "wall_s": 90,
+    "workflow": "self-check",
+    "checks": [
+      {"input":[[],1],"expected":null},
+      {"input":[[5],1],"expected":5},
+      {"input":[[1,2,3],0],"expected":null},
+      {"input":[[-6,-2,-1],2],"expected":-3},
+      {"input":[[8,1,1],2],"expected":9},
+      {"input":[[2,3,7,9],2],"expected":16},
+      {"input":[[-3,1,2],3],"expected":0},
+      {"input":[[0],3],"expected":null}
+    ]
+  },
+  {
+    "name": "Drehrichtung korrigieren",
+    "id": "rotation",
+    "difficulty": 2,
+    "criteria": [
+      "Drehrichtung",
+      "Negative Distanzen"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Debugging",
+    "level": "Leicht",
+    "topic": "Paarlauf",
+    "summary": "Zyklische Rotation für negative und sehr große Schrittzahlen reparieren.",
+    "task": "Fixe die Rotation. Eingabe [Liste, k] mit einer beliebigen JSON-Liste und einer ganzen Zahl k. Gib die um k Stellen nach rechts rotierte Liste zurück. Negative k drehen nach links. Die leere Liste bleibt leer. Die Laufzeit soll unabhängig vom Betrag von k sein.",
+    "source": "function solve([list, k]) {\n  return list.slice(k).concat(list.slice(0, k))\n}",
+    "wall_s": 90,
+    "workflow": "self-check",
+    "checks": [
+      {"input":[[],20],"expected":[]},
+      {"input":[["a","b","c"],1],"expected":["c","a","b"]},
+      {"input":[[1,2,3],-1],"expected":[2,3,1]},
+      {"input":[[1,2,3],8],"expected":[2,3,1]},
+      {"input":[[0,1],0],"expected":[0,1]},
+      {"input":[["a"],1000000000],"expected":["a"]},
+      {"input":[[true,null,[1]],-7],"expected":[null,[1],true]}
+    ]
+  },
+  {
+    "name": "Versandkosten vereinfachen",
+    "id": "shipping-fee",
+    "difficulty": 1,
+    "criteria": [
+      "Preisgrenzen",
+      "Expresszuschlag"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 30,
+    "category": "Refactoring",
+    "level": "Leicht",
+    "topic": "Paarlauf",
+    "summary": "Verschachtelte Preisregeln in eine übersichtliche Berechnung überführen.",
+    "task": "Vereinfache die verschachtelten Bedingungen in solve und entferne doppelte Berechnungen. Bewahre das Verhalten. Eingabe {cents, member, express} mit nichtnegativen ganzzahligen Bestellcent und zwei Booleans. Die Grundgebühr beträgt 490 Cent. Für Mitglieder oder ab 5000 Cent entfällt sie. Express kostet immer 300 Cent extra. Gib die Versandkosten in Cent zurück.",
+    "source": "function solve(x) {\n  if (x.member) {\n    if (x.express) return 300\n    return 0\n  } else {\n    if (x.cents >= 5000) {\n      if (x.express) return 300\n      return 0\n    } else {\n      if (x.express) return 490 + 300\n      return 490\n    }\n  }\n}",
+    "wall_s": 90,
+    "workflow": "direct",
+    "checks": [
+      {"input":{"cents":0,"member":false,"express":false},"expected":490},
+      {"input":{"cents":0,"member":false,"express":true},"expected":790},
+      {"input":{"cents":4999,"member":true,"express":false},"expected":0},
+      {"input":{"cents":4999,"member":true,"express":true},"expected":300},
+      {"input":{"cents":5000,"member":false,"express":false},"expected":0},
+      {"input":{"cents":5000,"member":false,"express":true},"expected":300},
+      {"input":{"cents":6000,"member":true,"express":true},"expected":300}
+    ]
+  },
+  {
+    "name": "Versionsliste aufräumen",
+    "id": "version-list",
+    "difficulty": 3,
+    "criteria": [
+      "Versionsauswahl",
+      "Gleichstände",
+      "Sortierung"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Refactoring",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Die neueste Version pro ID ohne wiederholte Vollsuche auswählen.",
+    "task": "Ersetze wiederholtes Filtern durch einen einzigen Durchlauf über die Datensätze plus Sortierung der Ergebnisliste. Bewahre das Verhalten. Eingabe ist eine Liste [ID, Version, Inhalt] pro Datensatz. IDs sind ASCII-Strings und Versionen ganze Zahlen. Behalte je ID die größte Version, bei Gleichstand den letzten Eintrag. Gib die vollständigen ausgewählten Datensätze nach ID aufsteigend in ASCII-Reihenfolge zurück.",
+    "source": "function solve(rows) {\n  return [...new Set(rows.map(r => r[0]))].sort().map(id =>\n    rows.filter(r => r[0] === id).reduce((a,b) => a[1] > b[1] ? a : b))\n}",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":[["x",1,"a"]],"expected":[["x",1,"a"]]},
+      {"input":[["a",1,1],["a",2,2],["a",1,3]],"expected":[["a",2,2]]},
+      {"input":[["b",2,"x"],["a",-3,1],["b",2,"y"]],"expected":[["a",-3,1],["b",2,"y"]]},
+      {"input":[["2",5,null],["10",5,""],["A",1,true]],"expected":[["10",5,""],["2",5,null],["A",1,true]]},
+      {"input":[["constructor",0,1],["__proto__",-1,2]],"expected":[["__proto__",-1,2],["constructor",0,1]]}
+    ]
+  },
+  {
+    "name": "Worthäufigkeiten bündeln",
+    "id": "word-counts",
+    "difficulty": 2,
+    "criteria": [
+      "Normalisierung",
+      "Häufigkeiten",
+      "Gleichstände"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Refactoring",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Mehrfaches Zählen durch eine stabile Häufigkeitstabelle ersetzen.",
+    "task": "Ersetze die quadratische Zählung durch einen Zähldurchlauf und anschließende Sortierung. Verhalten beibehalten. Eingabe ist eine Liste von ASCII-Strings. Entferne äußere Leerzeichen und Tabs, wandle in Kleinbuchstaben, ignoriere leere Ergebnisse. Gib Paare [Wort, Anzahl] absteigend nach Anzahl zurück, bei gleicher Anzahl in der Reihenfolge des ersten Auftretens.",
+    "source": "function solve(input) {\n  const words = input.map(x => x.trim().toLowerCase()).filter(Boolean)\n  const result = []\n  for (const word of new Set(words)) {\n    result.push([word, words.filter(item => item === word).length])\n  }\n  return result.sort((a,b) => b[1] - a[1])\n}",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":[" ","\t"],"expected":[]},
+      {"input":[" X ","x","X"],"expected":[["x",3]]},
+      {"input":["z","a","a","z","x"],"expected":[["z",2],["a",2],["x",1]]},
+      {"input":["b","A","a","B","a","C"],"expected":[["a",3],["b",2],["c",1]]},
+      {"input":["2","10","__proto__","\t2"],"expected":[["2",2],["10",1],["__proto__",1]]}
+    ]
+  },
+  {
+    "name": "CSV-Zeile lesen",
+    "id": "csv-line",
+    "difficulty": 3,
+    "criteria": [
+      "Trennzeichen",
+      "Anführungszeichen",
+      "Leere Felder"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Parsing",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Feldgrenzen, eingebettete Kommas und doppelte Anführungszeichen verarbeiten.",
+    "task": "Lies einen String mit genau einer gültigen CSV-Zeile ohne Zeilenumbruch und gib eine Liste von Feldwerten als Strings zurück. Ein Komma trennt Felder. Ein Feld darf vollständig in doppelten Anführungszeichen stehen. Darin ist ein Komma Teil des Wertes, zwei direkt aufeinanderfolgende Anführungszeichen stehen für eines. Bewahre Leerzeichen. Eine leere Zeile ist ein einziges leeres Feld.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":"","expected":[""]},
+      {"input":"a,b,c","expected":["a","b","c"]},
+      {"input":",a,,","expected":["","a","",""]},
+      {"input":"\"a,b\",c","expected":["a,b","c"]},
+      {"input":"\"a\"\"b\",\"\"","expected":["a\"b",""]},
+      {"input":"\"\"\"\",z","expected":["\"","z"]},
+      {"input":"  x , y  ","expected":["  x "," y  "]},
+      {"input":"\"eins, \"\"zwei\"\"\",,3","expected":["eins, \"zwei\"","","3"]}
+    ]
+  },
+  {
+    "name": "Dauer in Sekunden umrechnen",
+    "id": "duration",
+    "difficulty": 2,
+    "criteria": [
+      "Einheitenfolge",
+      "Fehlerfälle"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Parsing",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Kompakte Zeitangaben vollständig prüfen und korrekt aufsummieren.",
+    "task": "Eingabe ist ein String. Zulässig sind ein bis drei Teile aus je einer oder mehreren ASCII-Ziffern gefolgt von h, m oder s (Stunden, Minuten, Sekunden). Die Reihenfolge h, m, s ist fest, jede Einheit darf höchstens einmal vorkommen. Führende Nullen und Werte ab 60 sind erlaubt. Keine weiteren Zeichen oder Leerzeichen. Gib die Gesamtsekunden als ganze Zahl zurück, bei ungültiger Eingabe null. Ergebnisse passen in sichere JavaScript-Ganzzahlen.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":"","expected":null},
+      {"input":"0s","expected":0},
+      {"input":"01h2m03s","expected":3723},
+      {"input":"1h62s","expected":3662},
+      {"input":"120m","expected":7200},
+      {"input":"2s3m","expected":null},
+      {"input":"1h1h","expected":null},
+      {"input":" 1s","expected":null},
+      {"input":"15","expected":null},
+      {"input":"5S","expected":null},
+      {"input":"3.5m","expected":null},
+      {"input":"0s\n","expected":null}
+    ]
+  },
+  {
+    "name": "Postfix-Rechner bauen",
+    "id": "postfix",
+    "difficulty": 3,
+    "criteria": [
+      "Operandenreihenfolge",
+      "Ungültige Ausdrücke"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Parsing",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Kellerautomat für Rechenausdrücke mit ungültigen Eingaben implementieren.",
+    "task": "Werte eine Liste aus Ganzzahlen und Zeichenketten als Postfix-Ausdruck aus. Zahlen kommen auf den Stapel. Die Strings +, - und * verknüpfen die obersten zwei Werte, dabei ist der zuletzt abgelegte Wert der rechte Operand. Lege das Ergebnis wieder ab. Gib den letzten Wert zurück. Bei anderem String, fehlendem Operanden oder einer Endgröße ungleich eins gib null zurück. Alle Rechnungen bleiben im sicheren Ganzzahlbereich.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":null},
+      {"input":[7],"expected":7},
+      {"input":[3,4,"-",2,"*"],"expected":-2},
+      {"input":[2,3,4,"*","+"],"expected":14},
+      {"input":[3,"+"],"expected":null},
+      {"input":[1,2],"expected":null},
+      {"input":[1,2,"/"],"expected":null},
+      {"input":["1"],"expected":null},
+      {"input":[-3,-7,"-"],"expected":4}
+    ]
+  },
+  {
+    "name": "Releases sortieren",
+    "id": "release-order",
+    "difficulty": 2,
+    "criteria": [
+      "Numerische Sortierung"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Parsing",
+    "level": "Leicht",
+    "topic": "Paarlauf",
+    "summary": "Versionsnummern mit mehreren Stellen numerisch und stabil ordnen.",
+    "task": "Eingabe ist eine Liste von Versionsstrings im Format Haupt.Neben.Patch. Jede Komponente enthält 1 bis 5 ASCII-Ziffern. Gib die Originalstrings aufsteigend numerisch nach Haupt-, dann Neben-, dann Patchnummer geordnet zurück. Führende Nullen ändern den Wert nicht. Bei gleichen Werten zählt die Eingabereihenfolge. Bewahre Duplikate.",
+    "wall_s": 90,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":["1.1.1"],"expected":["1.1.1"]},
+      {"input":["10.0.0","2.0.0"],"expected":["2.0.0","10.0.0"]},
+      {"input":["1.10.0","1.2.9","1.2.10"],"expected":["1.2.9","1.2.10","1.10.0"]},
+      {"input":["01.02.3","1.2.03","0.0.0"],"expected":["0.0.0","01.02.3","1.2.03"]},
+      {"input":["3.0.0","3.0.0","3.0.1"],"expected":["3.0.0","3.0.0","3.0.1"]}
+    ]
+  },
+  {
+    "name": "Günstigste Route finden",
+    "id": "shortest-route",
+    "difficulty": 4,
+    "criteria": [
+      "Minimale Distanz",
+      "Unerreichbare Ziele"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Graphen",
+    "level": "Schwer",
+    "topic": "Paarlauf",
+    "summary": "Gerichtete Wege mit parallelen Verbindungen und Zyklen auf minimale Kosten prüfen.",
+    "task": "Eingabe [n, Kanten, Start, Ziel]. Die n Knoten sind 0 bis n−1. Jede Kante [von, nach, Kosten] ist gerichtet und hat nichtnegative ganzzahlige Kosten. Es kann parallele Kanten, Zyklen und isolierte Knoten geben. Gib die minimalen Gesamtkosten von Start bis Ziel zurück. Bei Start gleich Ziel gilt 0. Bei unerreichbarem Ziel gib null zurück.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[1,[],0,0],"expected":0},
+      {"input":[2,[],0,1],"expected":null},
+      {"input":[2,[[0,1,7]],1,0],"expected":null},
+      {"input":[3,[[0,2,20],[0,1,3],[1,2,5]],0,2],"expected":8},
+      {"input":[2,[[0,1,2],[0,1,9]],0,1],"expected":2},
+      {"input":[4,[[1,0,0],[0,1,0],[0,3,7],[1,2,1],[2,3,2]],1,3],"expected":3},
+      {"input":[3,[[1,0,0],[0,2,0]],1,2],"expected":0}
+    ]
+  },
+  {
+    "name": "Build-Reihenfolge planen",
+    "id": "build-order",
+    "difficulty": 4,
+    "criteria": [
+      "Abhängigkeiten",
+      "Zyklen",
+      "Gleichstände"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Graphen",
+    "level": "Schwer",
+    "topic": "Paarlauf",
+    "summary": "Abhängigkeiten stabil auflösen und auch teilweise verdeckte Zyklen erkennen.",
+    "task": "Eingabe [n, Abhängigkeiten]. Es gibt Schritte 0 bis n−1. Ein Paar [a,b] bedeutet, dass a vor b fertig sein muss. Doppelte Paare gelten nur einmal. Gib eine Reihenfolge aller Schritte zurück. Wähle jeweils unter allen aktuell ausführbaren Schritten den kleinsten Index. Wenn kein vollständiger Plan existiert, gib null zurück.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[0,[]],"expected":[]},
+      {"input":[3,[]],"expected":[0,1,2]},
+      {"input":[4,[[2,0],[1,0]]],"expected":[1,2,0,3]},
+      {"input":[3,[[2,0],[2,0],[0,1]]],"expected":[2,0,1]},
+      {"input":[2,[[0,1],[1,0]]],"expected":null},
+      {"input":[3,[[1,1]]],"expected":null},
+      {"input":[5,[[3,1],[1,0],[2,4]]],"expected":[2,3,1,0,4]}
+    ]
+  },
+  {
+    "name": "Bearbeitungsabstand messen",
+    "id": "edit-distance",
+    "difficulty": 3,
+    "criteria": [
+      "Ersetzungen",
+      "Einfügen und Löschen"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Algorithmen",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Die minimale Zahl von Zeichenänderungen zwischen zwei Wörtern bestimmen.",
+    "task": "Eingabe ist ein Paar [a,b] aus ASCII-Strings. Berechne die Levenshtein-Distanz. Ein einzelnes Zeichen einzufügen, zu entfernen oder durch ein anderes zu ersetzen kostet jeweils 1. Groß- und Kleinschreibung unterscheiden. Das direkte Vertauschen von Zeichen ist keine eigene Operation. Gib die minimalen Gesamtkosten zurück.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":["",""],"expected":0},
+      {"input":["","cat"],"expected":3},
+      {"input":["a","A"],"expected":1},
+      {"input":["ab","ba"],"expected":2},
+      {"input":["kitten","sitting"],"expected":3},
+      {"input":["banana","bandana"],"expected":1},
+      {"input":["aaaa","aa"],"expected":2},
+      {"input":["same","same"],"expected":0}
+    ]
+  },
+  {
+    "name": "Wechselgeld optimieren",
+    "id": "coin-change",
+    "difficulty": 4,
+    "criteria": [
+      "Minimale Münzzahl",
+      "Unmögliche Beträge"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Algorithmen",
+    "level": "Schwer",
+    "topic": "Paarlauf",
+    "summary": "Minimale Münzanzahl für beliebige Stückelungen einschließlich unerreichbarer Summen.",
+    "task": "Eingabe [Münzwerte, Ziel]. Münzwerte sind positive ganze Zahlen, auch mit Wiederholungen. Jede Sorte ist unbegrenzt verfügbar. Ziel ist eine ganze Zahl von 0 bis 10000. Gib die kleinste Anzahl Münzen zurück, die das Ziel exakt ergibt. Für Ziel 0 gilt 0, bei unmöglicher Summe gib null zurück.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[[],0],"expected":0},
+      {"input":[[],1],"expected":null},
+      {"input":[[1,3,4],6],"expected":2},
+      {"input":[[2,4,8],7],"expected":null},
+      {"input":[[5,5,7],10],"expected":2},
+      {"input":[[10,12,15],24],"expected":2},
+      {"input":[[2,9,10],27],"expected":3},
+      {"input":[[13,7,1],100],"expected":10}
+    ]
+  },
+  {
+    "name": "Aufträge kombinieren",
+    "id": "job-scheduling",
+    "difficulty": 4,
+    "criteria": [
+      "Überschneidungen",
+      "Maximaler Ertrag"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Algorithmen",
+    "level": "Schwer",
+    "topic": "Paarlauf",
+    "summary": "Maximalen Ertrag aus zeitlich konkurrierenden Aufträgen berechnen.",
+    "task": "Eingabe ist eine unsortierte Liste von Aufträgen [Start, Ende, Ertrag]. Zeiten sind ganze Zahlen mit Start kleiner Ende. Ein Auftrag belegt die Zeit ab Start bis ausschließlich Ende. Du darfst beliebige Aufträge auslassen. Gewählte Aufträge dürfen sich nicht überschneiden. Der ganzzahlige Ertrag kann negativ sein. Gib den maximalen Gesamtertrag zurück.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":0},
+      {"input":[[0,4,-1]],"expected":0},
+      {"input":[[0,3,5],[0,1,3],[1,3,3]],"expected":6},
+      {"input":[[10,20,7],[0,10,8],[0,20,14]],"expected":15},
+      {"input":[[0,3,7],[2,4,6],[1,5,9]],"expected":9},
+      {"input":[[-1,0,5],[0,1,1],[-1,0,7]],"expected":8},
+      {"input":[[3,5,6],[1,4,9],[0,1,4],[4,5,3],[1,3,5]],"expected":16}
+    ]
+  },
+  {
+    "name": "Eindeutiges Zeichen finden",
+    "id": "unique-char",
+    "difficulty": 2,
+    "criteria": [
+      "Erster eindeutiger Index",
+      "Wiederholungen"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 45,
+    "category": "Text",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Unicode-Codepunkte zählen und den richtigen Index auch nach Emojis liefern.",
+    "task": "Eingabe ist ein wohlgeformter Unicode-String. Liefere den nullbasierten Index des ersten Unicode-Codepunkts, der im String genau einmal vorkommt. Zähle für den Index ebenfalls Codepunkte. Zusammengesetzte Zeichen bleiben getrennt, keine Normalisierung. Groß- und Kleinschreibung unterscheiden. Ohne Treffer gib -1 zurück.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":"","expected":-1},
+      {"input":"abc","expected":0},
+      {"input":"aabb","expected":-1},
+      {"input":"aabcc","expected":2},
+      {"input":"😀😀b","expected":2},
+      {"input":"🌲x🌲xä","expected":4},
+      {"input":"aAa","expected":1},
+      {"input":"ééé","expected":0},
+      {"input":"xx yy","expected":2}
+    ]
+  },
+  {
+    "name": "LRU-Cache simulieren",
+    "id": "lru-cache",
+    "difficulty": 4,
+    "criteria": [
+      "Trefferzahl",
+      "Verdrängung",
+      "Reihenfolge"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Zustände",
+    "level": "Schwer",
+    "topic": "Paarlauf",
+    "summary": "Treffer und Verdrängung in einem Cache mit begrenzter Kapazität verfolgen.",
+    "task": "Eingabe [Kapazität, Schlüssel]. Kapazität ist eine nichtnegative ganze Zahl. Schlüssel ist eine Liste von Strings. Der Cache ist anfangs leer. Jeder Zugriff auf einen vorhandenen Schlüssel zählt als Treffer und macht ihn zum jüngsten Eintrag. Neue Schlüssel werden als jüngste eingefügt. Bei Überschreitung der Kapazität entferne den am längsten ungenutzten Schlüssel. Gib [Trefferanzahl, Liste der Schlüssel vom jüngsten zum ältesten] zurück.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[3,[]],"expected":[0,[]]},
+      {"input":[0,["x","x"]],"expected":[0,[]]},
+      {"input":[1,["A","A","B","A"]],"expected":[1,["A"]]},
+      {"input":[2,["x","y","x","z"]],"expected":[1,["z","x"]]},
+      {"input":[2,["x","y","z","x"]],"expected":[0,["x","z"]]},
+      {"input":[3,["1","2","3","3","1","2"]],"expected":[3,["2","1","3"]]},
+      {"input":[2,["__proto__","a","__proto__"]],"expected":[1,["__proto__","a"]]}
+    ]
+  },
+  {
+    "name": "JSON-Blätter auflisten",
+    "id": "json-leaves",
+    "difficulty": 3,
+    "criteria": [
+      "Verschachtelung",
+      "Reihenfolge der Pfade"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Daten",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Verschachtelte Objekte und Listen mit deterministischen Pfaden durchlaufen.",
+    "task": "Eingabe ist ein beliebiger JSON-Wert. Objektschlüssel bestehen aus ASCII-Buchstaben und Ziffern. Gib alle primitiven Werte einschließlich null als [Pfad, Wert] in Tiefensuchreihenfolge aus. Der Wurzelpfad ist leer. Hänge für jedes Kind einen Schrägstrich und danach den Schlüssel oder den nullbasierten Array-Index an. Sortiere Objektschlüssel aufsteigend nach ASCII. Behalte die Reihenfolge von Arrays bei. Leere Listen und Objekte erzeugen keine Einträge.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":null,"expected":[["",null]]},
+      {"input":[],"expected":[]},
+      {"input":{},"expected":[]},
+      {"input":{"a":{"b":false},"c":[1,null]},"expected":[["/a/b",false],["/c/0",1],["/c/1",null]]},
+      {"input":[[],1,[2,[3]]],"expected":[["/1",1],["/2/0",2],["/2/1/0",3]]},
+      {"input":{"2":"two","10":"ten","A":0},"expected":[["/10","ten"],["/2","two"],["/A",0]]},
+      {"input":{"z":1,"a":2},"expected":[["/a",2],["/z",1]]}
+    ]
+  },
+  {
+    "name": "Matrix spiralförmig lesen",
+    "id": "spiral",
+    "difficulty": 3,
+    "criteria": [
+      "Laufrichtung",
+      "Rechteckige Matrizen"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Grafik",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Rechteckige Raster von der Außenkante bis ins Zentrum abtasten.",
+    "task": "Eingabe ist eine rechteckige Matrix ganzer Zahlen als Liste gleich langer Zeilen. Gib alle Werte in einer flachen Liste zurück. Starte links oben, laufe nach rechts und biege an Rändern oder bereits besuchten Feldern im Uhrzeigersinn ab. Jede Zelle erscheint einmal. Für ein leeres Raster gib eine leere Liste zurück.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":[[],[]],"expected":[]},
+      {"input":[[1,2,3]],"expected":[1,2,3]},
+      {"input":[[3],[4],[5]],"expected":[3,4,5]},
+      {"input":[[1,2,3],[4,5,6]],"expected":[1,2,3,6,5,4]},
+      {"input":[[1,2,3],[4,5,6],[7,8,9]],"expected":[1,2,3,6,9,8,7,4,5]},
+      {"input":[[0,1],[2,3],[4,5],[6,7]],"expected":[0,1,3,5,7,6,4,2]}
+    ]
+  },
+  {
+    "name": "Zellautomat simulieren",
+    "id": "cellular-automaton",
+    "difficulty": 4,
+    "criteria": [
+      "Nachbarzählung",
+      "Randbehandlung"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 105,
+    "category": "Grafik",
+    "level": "Schwer",
+    "topic": "Paarlauf",
+    "summary": "Eine synchrone Generation auf einem endlichen Raster berechnen.",
+    "task": "Eingabe ist eine rechteckige Liste gleich langer Strings aus 0 (tot) und 1 (lebendig). Berechne synchron eine Generation. Jede Zelle hat bis zu acht direkte Nachbarn einschließlich Diagonalen. Außerhalb des Feldes ist alles tot. Eine lebende Zelle überlebt bei zwei oder drei lebenden Nachbarn. Eine tote Zelle wird bei genau drei lebenden Nachbarn lebendig. Gib das neue Feld im Eingabeformat zurück.",
+    "wall_s": 180,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[]},
+      {"input":["1"],"expected":["0"]},
+      {"input":["11","11"],"expected":["11","11"]},
+      {"input":["000","111","000"],"expected":["010","010","010"]},
+      {"input":["111","111","111"],"expected":["101","000","101"]},
+      {"input":["10","11"],"expected":["11","11"]},
+      {"input":["1001","1001"],"expected":["0000","0000"]}
+    ]
+  },
+  {
+    "name": "Lagerbewegungen prüfen",
+    "id": "inventory",
+    "difficulty": 3,
+    "criteria": [
+      "Abgelehnte Buchungen",
+      "Restbestände"
+    ],
+    "requires": [
+      "Docker mit Node-Runner",
+      "Modellzugang"
+    ],
+    "runtime_s": 75,
+    "category": "Zustände",
+    "level": "Mittel",
+    "topic": "Paarlauf",
+    "summary": "Unzulässige Abbuchungen verwerfen und den verbleibenden Bestand zusammenfassen.",
+    "task": "Eingabe ist eine Liste von Paaren [Artikel, Änderung] in zeitlicher Reihenfolge, mit ASCII-Artikelnamen und ganzen Zahlen. Der Anfangsbestand ist jeweils null. Verwirf eine Änderung vollständig, falls der Bestand dieses Artikels dadurch negativ würde. Gib ein Paar zurück. Erstes Element ist eine nach Artikel in aufsteigender ASCII-Reihenfolge sortierte Liste [Artikel, Bestand] aller positiven Endbestände. Zweites Element ist die Liste der nullbasierten Indizes der verworfenen Änderungen in Eingabereihenfolge.",
+    "wall_s": 120,
+    "workflow": "direct",
+    "checks": [
+      {"input":[],"expected":[[],[]]},
+      {"input":[["z",-1]],"expected":[[],[0]]},
+      {"input":[["a",2],["a",-3],["a",-1]],"expected":[[["a",1]],[1]]},
+      {"input":[["x",0],["y",1],["y",-1]],"expected":[[],[]]},
+      {"input":[["b",5],["a",1],["a",-2],["z",-1]],"expected":[[["a",1],["b",5]],[2,3]]},
+      {"input":[["__proto__",3],["7",-1],["2",1]],"expected":[[["2",1],["__proto__",3]],[1]]}
+    ]
+  }
+]

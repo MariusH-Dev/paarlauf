@@ -1,0 +1,55 @@
+.communityPanel {
+  padding: 8px 0;
+}
+.communityPanel [aria-pressed='true'] {
+  background: #eef1ff;
+  color: #3343ae;
+  border-color: #acb3fa;
+}
+.communityPanel .row {
+  margin-top: 16px;
+}
+.communityPanel :is(label, output) {
+  display: block;
+  margin-top: 12px;
+  min-width: 0;
+}
+.communityPanel :is(fieldset label, form button) {
+  margin: 0;
+}
+.communityPanel form > button {
+  margin-top: 10px;
+}
+.communityPanel button {
+  white-space: normal;
+}
+.communityPanel summary {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  font-weight: 550;
+}
+.communityPanel pre {
+  background: #f6f7fb;
+  padding: 10px;
+  white-space: pre-wrap;
+  max-height: 18rem;
+  overflow: auto;
+}
+.communityPanel .communityStudies {
+  max-height: 250px;
+  overflow: auto;
+  margin: 10px 0 16px;
+}
+.communityPanel .confirm {
+  display: flex;
+  margin: 4px;
+  padding: 6px;
+  cursor: pointer;
+}
+.communityPanel .communityPreview p {
+  margin: 6px 0;
+}
+.communityPanel .communityPreview .note {
+  margin: 12px 0;
+}

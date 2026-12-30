@@ -1,0 +1,170 @@
+dialog:has(.arena)::backdrop {
+  background: #171f33;
+}
+dialog:has(.arenaCode) {
+  width: min(97%, 1380px);
+}
+.arena .row {
+  flex-wrap: wrap;
+}
+.arena label {
+  display: block;
+  min-width: 0;
+  color: #465570;
+  font-weight: 550;
+  font-size: 13px;
+}
+.arena select {
+  font-size: 14px;
+}
+.arenaChoices,
+.arenaCode,
+.arenaPeople {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.arenaCode pre {
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  margin: 5px 0 0;
+  border-radius: 9px;
+  padding: 15px;
+  background: #1b253c;
+  color: #f1f5ff;
+  height: 37vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.arenaPeople > div {
+  background: #f1f3fc;
+  border-radius: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.arenaPeople b {
+  display: block;
+  font-size: 13px;
+  color: var(--blue);
+  margin-bottom: 3px;
+}
+#arenaPast {
+  margin-top: 15px;
+  border-bottom: 1px solid var(--line);
+}
+#arenaPast details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+#arenaPast summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+#arenaPast details div {
+  color: var(--muted);
+  margin: 4px 0 0 15px;
+}
+.arenaRating {
+  margin: 20px auto 0;
+  max-width: 790px;
+}
+.arenaRating p {
+  font-size: 13px;
+}
+.arenaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(62px, 1fr));
+  gap: 7px 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.arenaGrid b {
+  color: #465570;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.arenaGrid select {
+  padding: 6px;
+  margin: 0;
+}
+.arenaGrid span {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.arenaRating fieldset {
+  margin: 16px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.arenaRating fieldset label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 8px;
+  background: #f6f7fb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.arenaRating fieldset label:has(:checked) {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: #eef0ff;
+}
+.arenaRating input {
+  margin: 0;
+  width: auto;
+  accent-color: var(--blue);
+}
+@media (max-width: 700px) {
+  .arenaCode,
+  .arenaPeople,
+  .arenaChoices {
+    grid-template-columns: 1fr;
+  }
+  .arenaCode pre {
+    height: 29vh;
+    font-size: 12px;
+  }
+  .arenaRating fieldset label {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .arenaRating button {
+    width: 100%;
+  }
+  .arenaGrid {
+    gap: 6px;
+  }
+}
+
+.pl .arena label,
+.pl .arenaGrid b {
+  color: var(--ink);
+}
+.pl .arenaPeople > div {
+  background: var(--paper);
+}
+.pl .arenaCode pre {
+  background: #f7f7f9;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  line-height: 1.7;
+}
+.pl .arenaRating fieldset label {
+  background: var(--paper);
+}
+.pl .arenaRating fieldset label:has(:checked) {
+  background: var(--tintBlue);
+  color: #0058b0;
+}

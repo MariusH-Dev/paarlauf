@@ -1,0 +1,95 @@
+dialog:has(#toolTabs) {
+  width: min(96%, 1024px);
+}
+#toolTabs {
+  margin: 16px 0 0;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+#toolTabs button {
+  border: none;
+  box-shadow: none;
+  padding: 11px;
+  font-size: 13px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+#toolTabs [aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+#toolPanels > section {
+  padding: 8px 0;
+  box-shadow: none;
+  border: none;
+  overflow-wrap: anywhere;
+}
+#toolPanels .row {
+  flex-wrap: wrap;
+}
+#toolPanels .setupLine {
+  display: grid;
+  grid-template-columns: 140px 1fr minmax(180px, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+#toolPanels .setupLine > * {
+  min-width: 0;
+}
+#toolPanels .setupLine small {
+  display: block;
+}
+#toolPanels .setupLine .ok {
+  color: #087154;
+}
+#toolPanels .setupLine button {
+  font-size: 13px;
+}
+#toolPanels .setupLine output {
+  grid-column: 1/-1;
+  color: #344080;
+  background: #eef2ff;
+  padding: 10px;
+  border-radius: 8px;
+}
+#toolPanels output:empty {
+  display: none;
+}
+#toolPanels .setupChoice {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+#toolPanels .setupDefaults {
+  align-items: end;
+  margin: 14px 0;
+}
+@media (max-width: 1220px) {
+  .bar {
+    height: auto;
+    padding: 12px 0;
+    flex-wrap: wrap;
+  }
+  .labLinks {
+    margin-left: auto;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bar .actions button {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 720px) {
+  #toolPanels .setupLine {
+    grid-template-columns: 1fr auto;
+  }
+  #toolPanels .setupLine select {
+    max-width: 100%;
+  }
+  #toolTabs button {
+    padding: 8px;
+  }
+}

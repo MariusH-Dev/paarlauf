@@ -34,4 +34,4 @@ target-version = "py311"
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 
 [tool.setuptools.package-data]
-paarlauf = ["analyzer.mjs"]
+paarlauf = ["analyzer.mjs", "web/*.html", "web/*.js", "web/*.css", "web/*.json", "web/library/*.json"]

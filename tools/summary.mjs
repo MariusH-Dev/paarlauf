@@ -2,10 +2,14 @@
 import { readFileSync } from 'node:fs'
 
 function summary(report) {
-  if (report.schema_version !== 1 || typeof report.complete !== 'boolean'
-      || !Array.isArray(report.variants) || report.variants.length < 2)
+  if (
+    report.schema_version !== 1 ||
+    typeof report.complete !== 'boolean' ||
+    !Array.isArray(report.variants) ||
+    report.variants.length < 2
+  )
     throw Error('Expected a v1 report')
-  const rows = report.variants.map(v => ({
+  const rows = report.variants.map((v) => ({
     variant: v.id === report.baseline_id ? v.id + ' (baseline)' : v.id,
     coverage: v.started + '/' + v.planned,
     open: v.unresolved,
@@ -16,15 +20,20 @@ function summary(report) {
     recall: v.recall_median ?? '?',
     workUSD: v.work_usd ?? '?',
     judgeUSD: v.judge_usd ?? '?',
-    seconds: v.work_s ?? '?'
+    seconds: v.work_s ?? '?',
   }))
   const lines = [
-    [report.task_class, report.task_id, report.base, report.report_id,
-      report.complete ? 'complete' : 'INCOMPLETE'].join(' · '),
+    [
+      report.task_class,
+      report.task_id,
+      report.base,
+      report.report_id,
+      report.complete ? 'complete' : 'INCOMPLETE',
+    ].join(' · '),
     Object.keys(rows[0]).join('\t'),
-    ...rows.map(row => Object.values(row).join('\t'))
+    ...rows.map((row) => Object.values(row).join('\t')),
   ]
-  if (lines.some(line => /[\p{Cc}\p{Cf}]/u.test(line.replaceAll('\t', ''))))
+  if (lines.some((line) => /[\p{Cc}\p{Cf}]/u.test(line.replaceAll('\t', ''))))
     throw Error('Unexpected control characters')
   return lines.join('\n')
 }

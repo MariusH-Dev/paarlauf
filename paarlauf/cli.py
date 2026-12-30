@@ -84,11 +84,13 @@ def main(argv=None):
         analyzer,
         av,
         capture,
+        community,
         exchange,
         experiment,
         feed,
         hardware,
         judge,
+        nights,
         regression,
         replay,
         repository,
@@ -96,6 +98,7 @@ def main(argv=None):
         setup,
         simulation,
         study,
+        ui,
     )
 
     for module in (
@@ -103,11 +106,13 @@ def main(argv=None):
         analyzer,
         av,
         capture,
+        community,
         exchange,
         experiment,
         feed,
         hardware,
         judge,
+        nights,
         regression,
         replay,
         repository,
@@ -115,9 +120,16 @@ def main(argv=None):
         setup,
         simulation,
         study,
+        ui,
     ):
         module.commands(sub)
     args = parser.parse_args(argv)
+    if args.command == "ui":
+        try:
+            ui.serve(args)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        return
     if hasattr(args, "run"):
         try:
             result = args.run(args)

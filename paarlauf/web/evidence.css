@@ -1,0 +1,313 @@
+/* Navigation and evidence for the selected pair */
+.pl .evPath {
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.pl .evPath button {
+  padding: 4px 0;
+}
+.pl .evPath button::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: 0 6px;
+  border: solid #99999f;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.evPath strong {
+  font-weight: 550;
+  font-size: 14px;
+}
+.pl .evTools {
+  gap: 16px;
+  margin-block: 0;
+}
+.evTools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.evTools select {
+  margin: 0;
+  width: auto;
+  color: var(--ink);
+}
+#plArena {
+  margin-left: auto;
+}
+#plEvidence {
+  margin-top: 32px;
+}
+#plEvidence .evSides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5%;
+  margin: 26px 0;
+}
+#plEvidence .evSide {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 20px;
+  border-top: 2px solid var(--line);
+  min-width: 0;
+}
+#plEvidence .evSide[aria-current] {
+  border-color: var(--blue);
+}
+#plEvidence .evSide[aria-current] .badge {
+  color: var(--blue);
+  background: var(--tintBlue);
+}
+#plEvidence .evSlot {
+  font-size: 14px;
+  color: var(--muted);
+}
+#plEvidence .evCheck {
+  font-weight: 550;
+}
+#plEvidence details {
+  font-size: 14px;
+}
+#plEvidence summary {
+  cursor: pointer;
+  color: var(--blue);
+  padding: 10px 0;
+}
+#plEvidence dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+}
+#plEvidence dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-weight: 550;
+  margin: 0;
+}
+#plEvidence strong,
+#plEvidence small {
+  display: block;
+}
+#plEvidence strong {
+  margin-top: 8px;
+}
+#plEvidence .evButtons {
+  margin-top: auto;
+}
+#plEvidence .evActions:not(:empty) {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+#plEvidence [role='status']:not(:empty) {
+  margin: 14px 0;
+}
+#plEvidence .evMissing {
+  color: var(--muted);
+  font-size: 14px;
+}
+#plEvidence .evSample {
+  background: var(--paper);
+  font:
+    14px/1.8 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 16px 0;
+}
+#plEvidence .evSample span {
+  display: block;
+  padding: 2px 16px;
+}
+.pl {
+  --removed: #ffe7e8;
+  --added: #ddf7e9;
+}
+#plEvidence .evMinus {
+  background: var(--removed);
+  color: #982035;
+}
+#plEvidence .evPlus {
+  background: var(--added);
+  color: #006144;
+}
+
+/* File navigator, editor surface and change gutter */
+.pl #modal:has(#sourceReader) {
+  --inset: clamp(12px, 2vw, 24px);
+}
+.pl #sourceReader .explorerTools {
+  margin: 0 0 16px;
+}
+.pl #treeToggle[aria-expanded='true'] {
+  color: var(--blue);
+  background: var(--tintBlue);
+  border-color: transparent;
+}
+.pl #changeNav {
+  gap: 4px;
+}
+.pl #changeNav output {
+  margin-right: 12px;
+}
+.pl #changeNav button {
+  border: none;
+  background: var(--paper);
+  border-radius: 50%;
+  width: 36px;
+}
+.pl #changeNav button:enabled:hover {
+  background: #e8e8ed;
+}
+.pl .explorerBody {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: white;
+  height: clamp(320px, calc(92dvh - 160px), 980px);
+}
+.pl #fileTree {
+  background: #f4f5f8;
+  border-color: var(--line);
+  width: clamp(200px, 19%, 278px);
+}
+.pl #fileTree summary {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+#fileTree button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.pl #fileTree button {
+  color: var(--ink);
+  font-weight: 450;
+}
+.pl #fileTree button:hover {
+  background: #00000008;
+}
+.pl #fileTree button[aria-current] {
+  color: #0058b0;
+  background: #0071e312;
+  font-weight: 550;
+}
+.pl #fileTree .icon {
+  color: var(--blue);
+}
+.pl .sourceMeta {
+  background: #fafafc;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.pl .sourceMeta > div + div {
+  border-left: 1px solid var(--line);
+}
+.pl .sourceMeta b {
+  color: #0058b0;
+}
+.pl .sourceMeta div + div b {
+  color: var(--teal);
+}
+.pl .sourceMeta span {
+  color: var(--muted);
+}
+.pl #codeScroll {
+  padding-block: 14px;
+}
+.pl #codeScroll:focus-visible {
+  outline-offset: -3px;
+}
+.pl #codeScroll code {
+  font:
+    13px/1.85 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.pl .codeLine::before {
+  color: #67676d;
+}
+.pl .aligned .codeLine + .codeLine {
+  border-color: var(--line);
+}
+.pl .codeLine.removed {
+  background: var(--removed);
+}
+.pl .codeLine.removed::after {
+  color: #b41834;
+}
+.pl .codeLine.added {
+  background: var(--added);
+}
+.pl .codeLine.added::after {
+  color: #006546;
+}
+.pl .codeLine.gap {
+  background: var(--paper);
+}
+.pl .focusedChange {
+  box-shadow: inset 3px 0 var(--blue);
+}
+.pl #codeScroll .keyword {
+  color: #942078;
+}
+.pl #codeScroll .number {
+  color: #163fbd;
+}
+.pl #codeScroll .string {
+  color: #a62315;
+}
+.pl #codeScroll .comment {
+  color: #4d6265;
+}
+@media (max-width: 760px) {
+  .pl .evTools {
+    gap: 10px;
+  }
+  .evTools label {
+    font-size: 13px;
+  }
+  #plArena {
+    margin-left: 0;
+  }
+  #plEvidence .evSides {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  #plEvidence .evSide {
+    padding-block: 16px;
+  }
+  #plEvidence .evSample {
+    font-size: 12px;
+  }
+  #plEvidence .evSample span {
+    padding: 2px 8px;
+  }
+  #sourceReader #changeNav {
+    flex-wrap: wrap;
+  }
+  .pl #sourceReader .explorerBody {
+    height: max(320px, 60dvh);
+  }
+  .pl #sourceReader #fileTree {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pl #sourceReader #diffViews {
+    flex-wrap: wrap;
+  }
+  .pl #sourceReader #changeNav button {
+    width: 44px;
+  }
+  .pl #codeScroll code {
+    font-size: 12px;
+  }
+}

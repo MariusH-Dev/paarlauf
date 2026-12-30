@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paarlauf · Vergleich</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/arena.css" />
+    <link rel="stylesheet" href="/series.css" />
+    <link rel="stylesheet" href="/leaderboard.css" />
+    <script src="/app.js" defer></script>
+    <link rel="stylesheet" href="/creation.css" />
+    <script src="/creation.js" defer></script>
+    <script src="/drafts.js" defer></script>
+    <script src="/diff.js" defer></script>
+    <script src="/explorer.js" defer></script>
+
+    <script src="/library.js" defer></script>
+    <script src="/playback.js" defer></script>
+    <script src="/arena.js" defer></script>
+    <script src="/series.js" defer></script>
+    <script src="/leaderboard.js" defer></script>
+    <link rel="stylesheet" href="/tools.css" />
+    <script src="/setup.js" defer></script>
+    <link rel="stylesheet" href="/agent_replay.css" />
+    <script src="/agent_replay.js" defer></script>
+    <link rel="stylesheet" href="/nights.css" />
+    <script src="/nights.js" defer></script>
+    <link rel="stylesheet" href="/hardware.css" />
+    <script src="/hardware.js" defer></script>
+    <link rel="stylesheet" href="/community.css" />
+    <script src="/community.js" defer></script>
+    <script src="/tools.js" defer></script>
+    <link rel="stylesheet" href="/shell.css" />
+    <link rel="stylesheet" href="/library.css" />
+    <link rel="stylesheet" href="/runs.css" />
+    <link rel="stylesheet" href="/evidence.css" />
+    <script src="/runs.js" defer></script>
+    <script src="/program.js" defer></script>
+    <script src="/live.js" defer></script>
+    <script src="/evidence.js" defer></script>
+    <script src="/shell.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg
+            viewBox="0 0 42 32"
+            width="42"
+            height="32"
+            fill="currentColor"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M2 30 10 2h13a8 8 0 0 1 0 16h-9l-3.5 12zm14-19h7a1 1 0 0 0 0-2h-6.5z"
+              fill-rule="evenodd"
+            />
+            <path d="M15 30l2-7h6a13 13 0 0 0 10-21h5a17 17 0 0 1-15 28z" fill="#00796b" /></svg
+          >Paarlauf
+        </div>
+        <span class="local">Lokal</span>
+        <div class="labLinks">
+          <button id="leaderboard" class="plain" data-icon="chart">Leaderboard</button>
+          <button id="tools" class="plain" data-icon="gear">Werkzeuge</button>
+          <button id="arena" class="plain" data-icon="diff">Blind Arena</button>
+        </div>
+        <div class="actions">
+          <button id="open" data-icon="folder">Daten öffnen</button>
+          <button id="new" data-icon="plus">Neues Experiment</button>
+          <button id="series" class="primary" data-icon="layers">Neue Serie</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row crumbs">
+        <label class="picker"
+          ><span data-icon="list">Experimente</span
+          ><select id="experiments" aria-label="Experiment auswählen"></select
+        ></label>
+        <span id="origin" class="badge"></span>
+        <span class="spacer"></span>
+        <button id="save" class="plain" data-icon="download" disabled>Bericht</button>
+      </div>
+      <div id="job" role="status" hidden>
+        <div><strong id="jobName"></strong><span id="jobInfo"></span></div>
+        <button id="terminalToggle" aria-expanded="false" aria-controls="terminal">Terminal</button>
+        <button id="jobView" hidden>Zum Vergleich</button>
+        <button id="seriesBoard" hidden>Leaderboard</button>
+        <button id="seriesPause" hidden>Pausieren</button>
+        <button id="jobAction">Abbrechen</button>
+      </div>
+      <section id="terminal" hidden>
+        <div class="row">
+          <strong>›_ Laufprotokoll</strong><span class="spacer"></span><span id="terminalState"></span>
+        </div>
+        <pre id="terminalLines" tabindex="0" aria-label="Live-Ereignisse"></pre>
+        <small
+          >PL zeigt die Schritte von Paarlauf. CLI-Ereignisse enthalten keine Prompts, Quelltexte oder
+          internen Überlegungen.</small
+        >
+      </section>
+      <div class="row heading">
+        <div>
+          <h1 id="title">Experimente laden …</h1>
+          <div id="metadata" class="row meta"></div>
+        </div>
+        <span class="spacer"></span>
+        <button id="simulate" data-icon="play"><span>Simulation starten</span></button>
+        <button id="live" data-icon="branch">Git-Vergleich</button>
+        <button id="library" data-icon="layers">Benchmark-Bibliothek</button>
+        <button id="add" class="primary" data-icon="plus" hidden>Ergebnis erfassen</button>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <nav aria-label="Ansicht">
+        <button class="active" data-page="compare" data-icon="chart">Vergleich</button>
+        <button data-page="attempts" data-icon="rows">Durchläufe</button>
+        <button data-page="plan" data-icon="gear">Versuchsplan</button>
+        <span class="spacer"></span>
+        <button id="help" class="plain" data-icon="info">Wie wird gemessen?</button>
+      </nav>
+      <div id="view"></div>
+      <footer><span>Paarlauf</span> · Lokale Auswertung <span id="refresh"></span></footer>
+    </main>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="row">
+        <h2 id="modalTitle"></h2>
+        <span class="spacer"></span
+        ><button class="plain" id="close" aria-label="Schließen" data-icon="close"></button>
+      </div>
+      <div id="content"></div>
+      <p id="notice" role="alert" hidden></p>
+    </dialog>
+    <template id="explorerTemplate">
+      <div id="sourceReader">
+        <div class="row explorerTools">
+          <button id="treeToggle" aria-expanded="true" aria-controls="fileTree">Dateien</button>
+          <div id="diffViews" class="switch" aria-label="Diff-Ansicht">
+            <button data-layout="split">Nebeneinander</button>
+            <button data-layout="inline">Untereinander</button>
+          </div>
+          <div class="row" id="changeNav">
+            <output id="changePosition"></output>
+            <button id="prevChange" aria-label="Vorherige Änderung"></button>
+            <button id="nextChange" aria-label="Nächste Änderung"></button>
+          </div>
+          <button id="copySource" class="plain" disabled>Kopieren</button>
+        </div>
+        <div class="explorerBody">
+          <div id="fileTree" role="group" aria-label="Dateien des Vergleichs"></div>
+          <div class="editor">
+            <div class="sourceMeta"></div>
+            <div id="codeScroll" tabindex="0" role="region" aria-label="Dateiinhalt"></div>
+          </div>
+        </div>
+      </div>
+    </template>
+    <template id="libraryForm">
+      <div class="catalog">
+        <div class="row measureHead">
+          <p>Wähle eine Vorlage und passe Prompt, Code, Tests und Modelle an.</p>
+          <span class="spacer"></span>
+          <input type="file" id="templateFile" accept=".json,application/json" hidden />
+          <button id="importTemplate">Vorlage importieren</button>
+        </div>
+        <p id="templateError" role="alert" class="conflict" hidden></p>
+        <div class="filters">
+          <input
+            type="search"
+            id="search"
+            aria-label="Vorlagen suchen"
+            placeholder="Aufgabe, Messwert oder Quelle suchen …"
+          />
+          <select id="category" aria-label="Kategorie">
+            <option value="">Alle Kategorien</option>
+          </select>
+          <select id="difficulty" aria-label="Schwierigkeit">
+            <option value="">Alle Schwierigkeitsgrade</option>
+          </select>
+        </div>
+        <div class="row measureHead">
+          <strong id="measureTitle">Was wird gemessen?</strong> <span class="spacer"></span
+          ><button class="plain" id="clearFilters">Zurücksetzen</button>
+        </div>
+        <div id="measurements" role="group" aria-labelledby="measureTitle"></div>
+        <p class="small" id="measureInfo"></p>
+        <div id="matchCount" role="status"></div>
+        <div id="cards"></div>
+        <p id="noMatches" hidden>
+          Keine Vorlage gefunden. Entferne ein Kriterium oder setze die Filter zurück.
+        </p>
+        <p class="small">
+          Neben eigenen Paarlauf-Aufgaben findest du lokale Adaptionen nach The Morpheus Tutorials. Die
+          Links führen zu den jeweiligen Originalquellen.
+        </p>
+      </div>
+      <div id="templatePreview" hidden>
+        <p>
+          Die Datei enthält Aufgabe, Startcode und Tests im Klartext. Prüfe insbesondere vertrauliche Daten.
+          Modelle, Limits und Bewertung bleiben lokal.
+        </p>
+        <div id="taskSummary" class="small"></div>
+        <fieldset>
+          <label class="wide">Name<input id="sharedName" readonly /></label>
+          <label class="wide">Aufgabe<textarea id="sharedTask" rows="4" readonly></textarea></label>
+          <label class="wide"
+            >Startcode<textarea id="sharedSource" rows="5" spellcheck="false" readonly></textarea>
+          </label>
+          <label class="wide"
+            >Tests<textarea id="sharedChecks" rows="6" spellcheck="false" readonly></textarea>
+          </label>
+        </fieldset>
+        <div class="row measureHead">
+          <button id="templateBack">Zurück</button>
+          <span class="spacer"></span>
+          <button id="templateConfirm" class="primary"></button>
+        </div>
+      </div>
+    </template>
+    <template id="programForm">
+      <div id="programIntro">
+        <div class="row intro">
+          <strong>Programm mit Texteingabe und Textausgabe</strong>
+          <button type="button" class="plain" id="programSample">Beispiel laden</button>
+        </div>
+        <p class="small">
+          Beide Modelle schreiben ein vollständiges Programm für Linux. Es liest Text von der
+          Standardeingabe und schreibt das Ergebnis auf die Standardausgabe.
+        </p>
+        <fieldset id="programBrief"></fieldset>
+        <fieldset>
+          <legend>Sichtbares Beispiel</legend>
+          <label>Eingabe<textarea rows="2" name="sampleInput" spellcheck="false"></textarea></label>
+          <label
+            >Erwartete Ausgabe<textarea rows="2" name="sampleExpected" spellcheck="false"></textarea>
+          </label>
+          <small class="wide"
+            >Je Feld bis 2 KiB UTF-8. Leerzeichen zählen. Ein abschließender Zeilenumbruch der Ausgabe ist
+            optional.</small
+          >
+        </fieldset>
+      </div>
+      <div id="programEnvironment">
+        <fieldset>
+          <legend>Erlaubte Sprachen</legend>
+          <div class="wide programLanguages">
+            <label class="confirm"
+              ><input type="checkbox" name="language" value="python" checked />Python 3</label
+            >
+            <label class="confirm"><input type="checkbox" name="language" value="c" checked />C17</label>
+            <label class="confirm"
+              ><input type="checkbox" name="language" value="cpp" checked />C++17</label
+            >
+            <label class="confirm"
+              ><input type="checkbox" name="language" value="js" checked />JavaScript · Node.js</label
+            >
+          </div>
+          <small class="wide"
+            >Wähle eine Sprache oder lass die Modelle unter den markierten Sprachen wählen. Nur
+            Standardbibliothek im festen Docker-Image. Kein Netzwerk, keine Installationen. Go und Rust sind
+            in diesem Image nicht verfügbar.</small
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Ressourcen je Test</legend>
+          <label
+            >CPU-Kerne<select name="cpus">
+              <option>1</option>
+              <option>2</option>
+            </select></label
+          >
+          <label
+            >Arbeitsspeicher (MiB)<select name="memory_mib">
+              <option>192</option>
+              <option selected>256</option>
+              <option>512</option>
+            </select></label
+          >
+          <label
+            >Programmlaufzeit (Sekunden)<input
+              type="number"
+              min="1"
+              max="10"
+              value="5"
+              name="seconds"
+              required
+          /></label>
+          <small
+            >Jeder Test startet in einem neuen Container. C und C++ erhalten zusätzlich bis zu 15 Sekunden
+            zum Kompilieren.</small
+          >
+        </fieldset>
+      </div>
+      <div id="programTests">
+        <div class="row intro"><strong>Verdeckte Kriterien</strong><span id="programPoints"></span></div>
+        <p class="small">
+          Pro Kriterium ein Eingabe-Ausgabe-Paar. Ein richtiger Fall erhält sein volles Gewicht. Für die
+          Abnahme müssen alle Tests bestehen.
+        </p>
+        <div id="programCases"></div>
+        <button id="programAdd" type="button">+ Testfall hinzufügen</button>
+        <fieldset>
+          <legend>Private Referenzlösung</legend>
+          <label>Sprache<select name="refLanguage" required></select></label>
+          <small
+            >Vollständiges Programm bis 16 KiB, ohne Sprachmarkierung. Referenz und verdeckte Fälle gehen an
+            keines der beiden Modelle.</small
+          >
+          <label class="wide"
+            >Quelltext<textarea
+              name="reference"
+              rows="6"
+              required
+              spellcheck="false"
+              placeholder="print(2 * int(input()))"
+            ></textarea>
+          </label>
+        </fieldset>
+      </div>
+      <div id="programModels">
+        <fieldset id="programA"></fieldset>
+        <fieldset id="programB"></fieldset>
+      </div>
+      <div id="programConsent">
+        <aside id="programOffline" hidden>
+          Zum Prüfen und Starten die Oberfläche mit python3 -m paarlauf ui --library öffnen. Vorlagen lassen
+          sich offline speichern.
+        </aside>
+        <p class="small">
+          Beim Speichern verbleiben Referenz und Tests im Klartext in deiner privaten Bibliothek. Für die
+          Vorschau prüft Docker die Sprachen, das Beispiel und alle verdeckten Fälle. Das kann etwas dauern.
+        </p>
+        <label class="confirm"
+          ><input type="checkbox" name="prove" autocomplete="off" />Ich erlaube die lokale Referenzprüfung
+          in Docker. Noch keine Modellaufrufe.</label
+        >
+      </div>
+    </template>
+    <template id="programCase">
+      <fieldset class="programCase">
+        <div class="wide row intro"><b></b><button type="button" class="plain">Entfernen</button></div>
+        <label
+          >Kriterium<input name="caseLabel" maxlength="80" required placeholder="z. B. Negative Zahl"
+        /></label>
+        <label
+          >Gewicht in Punkten<input name="caseWeight" type="number" min="1" max="100" required
+        /></label>
+        <label>Eingabe<textarea rows="2" name="caseInput" spellcheck="false"></textarea></label>
+        <label
+          >Erwartete Ausgabe<textarea rows="2" name="caseExpected" spellcheck="false"></textarea>
+        </label>
+      </fieldset>
+    </template>
+    <template id="liveForm">
+      <form id="pair" autocomplete="off">
+        <ol class="progress">
+          <li>Aufgabe</li>
+          <li>Vergleich</li>
+          <li>Freigabe</li>
+        </ol>
+        <div id="taskPage">
+          <div class="row intro" id="repoIntro">
+            <span>Eine JavaScript-Funktion aus dem letzten Commit.</span>
+            <button type="button" class="plain" id="sample" hidden>Beispiel laden</button>
+          </div>
+          <fieldset>
+            <label class="wide" id="starter" hidden
+              >Startcode<textarea rows="3" name="starter" required spellcheck="false"></textarea>
+            </label>
+            <label class="wide" id="repoField">Git-Repository<select name="repo" required></select></label>
+            <label id="fileField">Datei<select name="source" required></select></label>
+            <label id="sizeField" hidden
+              ><span>Quellcode-Limit</span
+              ><select name="ram_kib">
+                <option value="4">4 KiB</option>
+                <option value="16">16 KiB</option>
+                <option value="64">64 KiB</option>
+              </select></label
+            >
+            <label
+              >Funktion<input
+                name="function"
+                pattern="[a-zA-Z_$][a-zA-Z0-9_$]{0,127}"
+                placeholder="z. B. solve"
+                required
+            /></label>
+            <label class="wide"
+              >Name des Experiments<input
+                name="name"
+                maxlength="120"
+                placeholder="z. B. Altersgrenze prüfen"
+                required
+            /></label>
+            <label class="wide"
+              >Prompt für beide Varianten<textarea
+                name="task"
+                rows="4"
+                maxlength="4096"
+                required
+                placeholder="Was soll die Funktion für eine JSON-Eingabe zurückgeben? Beschreibe auch Grenzfälle."
+              ></textarea>
+            </label>
+          </fieldset>
+          <aside id="taskInfo">
+            Beide Varianten erhalten dieselbe Datei und Aufgabe. Deine lokalen Änderungen bleiben außen vor.
+            Die Lösungen werden in Docker geprüft und bleiben im Laufverzeichnis.
+          </aside>
+        </div>
+        <div id="comparePage" hidden>
+          <fieldset class="axis">
+            <legend>Was möchtest du vergleichen?</legend>
+            <label><input type="radio" name="factor" value="bundle" />Anbieter</label>
+            <label><input type="radio" name="factor" value="workflow" checked />Workflow</label>
+            <label><input type="radio" name="factor" value="model" />Modell</label>
+            <label><input type="radio" name="factor" value="effort" />Effort</label>
+          </fieldset>
+          <label id="pairing" hidden
+            >Anbieter für A und B
+            <select name="pairing">
+              <optgroup label="Cloud und lokal">
+                <option value="claude-code:lmstudio">Claude Code ↔ LM Studio</option>
+                <option value="codex:lmstudio">Codex ↔ LM Studio</option>
+                <option value="claude-code:ollama">Claude Code ↔ Ollama</option>
+                <option value="codex:ollama">Codex ↔ Ollama</option>
+                <option value="pi:lmstudio">Pi ↔ LM Studio</option>
+                <option value="pi:ollama">Pi ↔ Ollama</option>
+              </optgroup>
+              <optgroup label="Agenten">
+                <option value="claude-code:codex" selected>Claude Code ↔ Codex</option>
+                <option value="claude-code:pi">Claude Code ↔ Pi</option>
+                <option value="codex:pi">Codex ↔ Pi</option>
+              </optgroup>
+            </select>
+          </label>
+          <fieldset id="settings">
+            <legend class="srOnly">Varianten und gemeinsame Einstellungen</legend>
+            <label data-axis="workflow"
+              ><span>Workflow</span
+              ><select name="a"></select
+            ></label>
+            <label data-axis="workflow"
+              ><span>Workflow</span
+              ><select name="b"></select
+            ></label>
+            <label data-axis="model"
+              ><span>Modell</span
+              ><select name="model"></select>
+              <input
+                name="custom"
+                placeholder="Vollständige Modell-ID"
+                aria-label="Modell-ID A"
+                maxlength="128"
+                hidden
+                required
+            /></label>
+            <label data-axis="model"
+              ><span>Modell</span
+              ><select name="model_b"></select>
+              <input
+                name="custom_b"
+                placeholder="Vollständige Modell-ID"
+                aria-label="Modell-ID B"
+                maxlength="128"
+                hidden
+                required
+            /></label>
+            <label data-axis="effort"
+              ><span>Effort</span
+              ><select name="effort"></select
+            ></label>
+            <label data-axis="effort"
+              ><span>Effort</span
+              ><select name="effort_b"></select
+            ></label>
+            <label data-axis="codex"
+              ><span>B · Codex</span
+              ><select name="codex_model" required></select>
+              <input
+                name="codex_custom"
+                placeholder="Vollständige Modell-ID"
+                aria-label="Eigene Modell-ID Codex"
+                maxlength="128"
+                hidden
+                required
+            /></label>
+            <label data-axis="codex"
+              ><span>B · Effort Codex</span
+              ><select name="codex_effort"></select
+            ></label>
+            <label data-axis="pi" hidden
+              ><span>Pi · Anbieter/Modell</span
+              ><input name="pi_model" placeholder="anbieter/modell-id" maxlength="255" required
+            /></label>
+            <label data-axis="local" hidden
+              ><span>B · Lokales Modell</span
+              ><select name="local_model" required></select>
+              <input
+                name="local_custom"
+                placeholder="Installierte Modell-ID"
+                aria-label="Eigene lokale Modell-ID"
+                maxlength="256"
+                hidden
+                required
+            /></label>
+            <div id="localInfo" class="wide row" hidden>
+              <span class="small" role="status"></span
+              ><button type="button" class="plain">Neu laden</button>
+            </div>
+            <p class="wide small" id="strategies"></p>
+            <label
+              >Zeit je Variante in Sekunden<input
+                type="number"
+                min="1"
+                max="300"
+                value="120"
+                name="wall_s"
+                required
+            /></label>
+            <label
+              >Startwert für die Reihenfolge<input
+                name="seed"
+                type="number"
+                value="42"
+                min="0"
+                max="4294967295"
+                required
+            /></label>
+            <label
+              ><span id="usdLabel">USD je Variante · optional</span
+              ><input
+                type="number"
+                min="0.01"
+                step="0.01"
+                value="1"
+                name="usd"
+                placeholder="Kein USD-Limit"
+            /></label>
+            <label
+              >Tokens je Variante · optional<input
+                name="tokens"
+                type="number"
+                value="100000"
+                min="1"
+                placeholder="Kein Tokenlimit"
+            /></label>
+            <p class="wide small">
+              Feld leer lassen, um das jeweilige Limit aufzuheben. Der Verbrauch wird weiter erfasst. Das
+              Tokenlimit wird nach jeder Antwort geprüft.
+            </p>
+          </fieldset>
+          <div id="qualityConfig">
+            <label class="confirm"
+              ><input type="checkbox" name="gradeCode" />Quellcode bewerten <small>Optional</small></label
+            >
+            <fieldset id="grader" hidden disabled>
+              <label
+                >Prüfer
+                <select name="reviewProvider">
+                  <option value="lmstudio">LM Studio · lokal</option>
+                  <option value="ollama">Ollama · lokal</option>
+                  <option value="codex">Codex</option>
+                  <option value="claude-code">Claude Code</option>
+                  <option value="pi">Pi</option>
+                </select>
+              </label>
+              <label
+                >Prüfmodell
+                <select name="reviewModel" required></select>
+                <input
+                  name="reviewId"
+                  aria-label="Modell-ID zur Bewertung"
+                  maxlength="256"
+                  placeholder="Modell-ID"
+                  required
+                  hidden
+                />
+              </label>
+              <p class="wide small" id="reviewHint" role="status"></p>
+              <label class="wide"
+                >Richtlinien · eine pro Zeile
+                <textarea name="guidelines" rows="5" required maxlength="4050">
+Namen machen den Zweck von Funktionen und Variablen deutlich.
+Die Logik ist in überschaubare, klar getrennte Abschnitte gegliedert.
+Grenzfälle und ungültige Werte werden nachvollziehbar behandelt.
+Nicht offensichtliche Entscheidungen sind verständlich erklärt.</textarea>
+              </label>
+              <p class="wide small">
+                1 bis 10 gleich gewichtete Regeln. Dasselbe Modell prüft beide Lösungen einzeln und vergibt
+                0 bis 5 Punkte pro Regel. Die technische Prüfung bleibt unabhängig. Die Kandidaten sehen die
+                Regeln nicht.
+              </p>
+            </fieldset>
+          </div>
+          <aside id="ramInfo" hidden>
+            Der Worker prüft die Quellcodegröße und erzeugt 60 Sekunden Bild und Musik im Speicher. Pro
+            Sekunde müssen sich das Bild und das Audiosignal ändern. Die Aufnahmen kannst du anschließend
+            vergleichen.
+          </aside>
+          <fieldset id="testInputs">
+            <legend>Verdeckte Tests</legend>
+            <p class="wide">
+              1 bis 16 Fälle als JSON einfügen oder eine Datei laden. Die erwarteten Werte bleiben im
+              lokalen Prüfprogramm.
+            </p>
+            <label class="wide"
+              >Testfälle<textarea
+                name="checks"
+                rows="4"
+                spellcheck="false"
+                required
+                placeholder='[{"input": 17, "expected": false}, {"input": 18, "expected": true}]'
+              ></textarea>
+            </label>
+            <label class="wide"
+              >Aus JSON-Datei laden<input type="file" id="testsFile" accept=".json,application/json"
+            /></label>
+          </fieldset>
+        </div>
+        <div id="confirmPage" hidden>
+          <h3 id="reviewTitle"></h3>
+          <dl id="reviewFacts"></dl>
+          <ol id="reviewRules" hidden></ol>
+          <details open>
+            <summary>Gemeinsamer Prompt</summary>
+            <pre id="taskText"></pre>
+          </details>
+          <details>
+            <summary id="sourceTitle"></summary>
+            <pre id="sourceText"></pre>
+          </details>
+          <aside id="approval">
+            Der Start nutzt dein Claude-Konto. Die USD-Werte sind Schätzungen zum API-Tarif. Der
+            tatsächliche Verbrauch kann abweichen. Schließen des Tabs beendet den Lauf nicht.
+          </aside>
+          <div id="diagnostics"></div>
+          <label class="confirm"
+            ><input type="checkbox" name="confirm" required /><span id="consent"
+              >Ich gebe Datei und Aufgabe für diesen Vergleich mit Claude frei.</span
+            ></label
+          >
+        </div>
+        <p id="saved" role="status" hidden></p>
+        <div id="pairError" role="alert" hidden></div>
+        <div class="row foot">
+          <button type="button" id="back">Zurück</button><span class="spacer"></span>
+          <button type="button" id="saveCopy" hidden>Kopie speichern</button>
+          <button type="submit" class="primary" id="next">Weiter</button>
+        </div>
+      </form>
+    </template>
+    <template id="simulationForm">
+      <form>
+        <p>
+          Zwei simulierte Agenten lösen dieselbe Aufgabe. Drei feste Tests prüfen jede Lösung. Alles läuft
+          lokal, ohne Modellzugriff oder echte Kosten.
+        </p>
+        <div class="strategy">
+          <span class="tag color0">A</span><strong>Ohne Review</strong
+          ><span>Die erste Lösung geht direkt in die Prüfung.</span>
+        </div>
+        <div class="strategy">
+          <span class="tag color1">B</span><strong>Mit Test-Review</strong
+          ><span
+            >Ein zweiter Agent testet den Grenzwert. Nur wenn der Test fehlschlägt, wird die Lösung
+            korrigiert.</span
+          >
+        </div>
+        <fieldset>
+          <label class="wide"
+            >Aufgabe<select name="case">
+              <option value="minimum">Mindestalter ab 18 Jahren</option>
+              <option value="maximum">Warenkorb mit weniger als 5 Artikeln</option>
+            </select></label
+          >
+          <label>Paare<input name="pairs" type="number" min="1" max="10" value="3" required /></label>
+          <label
+            >Zeitlimit je Durchlauf in Sekunden<input
+              name="wall_s"
+              type="number"
+              min="1"
+              max="120"
+              value="60"
+              required
+          /></label>
+          <label class="wide"
+            >Startwert für die Reihenfolge<input
+              name="seed"
+              type="number"
+              min="0"
+              max="4294967295"
+              value="42"
+              required
+          /></label>
+        </fieldset>
+        <aside id="estimate" aria-live="polite"></aside>
+        <button class="primary">Experiment starten</button>
+      </form>
+    </template>
+    <template id="createForm">
+      <form>
+        <p>
+          Vergleiche zwei Workflows unter gleichen Bedingungen. Du führst den Agenten separat aus und
+          erfasst die Ergebnisse hier.
+        </p>
+        <fieldset>
+          <legend>Aufgabe und Umgebung</legend>
+          <label class="wide"
+            >Aufgabe<input name="task_id" placeholder="z. B. Rabatt für Warenkorb berechnen" required
+          /></label>
+          <label>Aufgabenart<input name="task_class" value="bugfix" required /></label>
+          <label>Startrevision<input name="base" placeholder="Commit-ID" required /></label>
+          <label>Modell<input name="model" placeholder="Modell und Version" required /></label>
+          <label>Konfiguration<input name="config" placeholder="z. B. high" required /></label>
+          <label>Agenten-CLI<input name="cli" placeholder="Name und Version" required /></label>
+          <label>Umgebung<input name="environment" placeholder="System und Hardware" required /></label>
+          <label>Erlaubte Werkzeuge<input name="tools" required /></label>
+          <label>Abrechnungsregel<input name="accounting" placeholder="Tarif und Stand" required /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Workflows und Budget pro Durchlauf</legend>
+          <label>A · Basis<input name="a" placeholder="Ohne Review" required /></label>
+          <label>B · Vergleich<input name="b" placeholder="Mit Review" required /></label>
+          <label>Paare<input name="pairs" type="number" min="1" max="1000" value="10" required /></label>
+          <label
+            >Startwert für Reihenfolge<input name="seed" type="number" min="0" value="42" required
+          /></label>
+          <label
+            >Zeitlimit in Sekunden<input name="wall_s" type="number" min="1" value="600" required
+          /></label>
+          <label
+            >Kostenlimit in USD · optional<input
+              name="usd"
+              type="number"
+              min="0"
+              step="any"
+              value="10"
+              placeholder="Kein USD-Limit"
+          /></label>
+          <label
+            >Tokenlimit · optional<input
+              name="tokens"
+              type="number"
+              min="0"
+              value="20000"
+              placeholder="Kein Tokenlimit"
+          /></label>
+          <label
+            >Max. Versuche inkl. Erstversuch<input
+              name="max_attempts"
+              type="number"
+              min="1"
+              value="1"
+              required
+          /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Versuchsgrundlage</legend>
+          <p class="wide">
+            Wähle die vier Dateien für den Vergleich aus. Der Browser berechnet ihre SHA-256-Prüfsummen. Nur
+            die Prüfsummen werden gespeichert.
+          </p>
+          <label>Aufgabenbeschreibung<input name="prompt" type="file" required /></label>
+          <label>Ausgangsdaten<input name="fixtures" type="file" required /></label>
+          <label>Bewertungsregeln<input name="rubric" type="file" required /></label>
+          <label>Verdeckte Tests<input name="hidden_checks" type="file" required /></label>
+        </fieldset>
+        <button class="primary">Experiment anlegen</button>
+      </form>
+    </template>
+    <template id="recordForm">
+      <form>
+        <p>
+          Wähle den ausgeführten Durchlauf aus. Für einen erneuten Versuch wählst du denselben Durchlauf.
+          Fehlende Messwerte bleiben unbekannt.
+        </p>
+        <fieldset>
+          <label>Durchlauf<select name="slot" required></select></label>
+          <label
+            >Ergebnis<select name="outcome">
+              <option value="pass">Bestanden</option>
+              <option value="reject">Nicht bestanden</option>
+              <option value="timeout">Zeitlimit</option>
+              <option value="failed">Ausführungsfehler</option>
+              <option value="cancelled">Abgebrochen</option>
+            </select></label
+          >
+          <label>Beginn · Ortszeit<input name="start" type="datetime-local" step="1" required /></label>
+          <label>Ende · Ortszeit<input name="end" type="datetime-local" step="1" required /></label>
+          <label>Arbeitszeit in Sekunden<input name="elapsed_s" type="number" min="0" step="any" /></label>
+          <label>Verbleibende Mängel<input name="defects" type="number" min="0" /></label>
+          <label>Arbeitskosten in USD<input name="cost_usd" type="number" min="0" step="any" /></label>
+          <label>Prüfkosten in USD<input name="judge_cost_usd" type="number" min="0" step="any" /></label>
+          <label>Tokens<input name="tokens" type="number" min="0" /></label>
+          <label>Recall (0 bis 1)<input name="recall" type="number" min="0" max="1" step="any" /></label>
+          <label class="wide confirm"
+            ><input type="checkbox" required /> Workflow und Bedingungen entsprechen dem
+            Versuchsplan.</label
+          >
+        </fieldset>
+        <button class="primary">Ergebnis speichern</button>
+      </form>
+    </template>
+    <template id="guide">
+      <p id="manualGuide">
+        Führe beide Varianten mit derselben Aufgabe, Startrevision und Budgetgrenze aus. Prüfe jede Lösung
+        mit denselben verdeckten Tests. Erfasse das Urteil, die verbleibenden Mängel und den Verbrauch aus
+        dem Laufprotokoll. Paarlauf wertet diese Angaben aus.
+      </p>
+      <div id="ramGuide" hidden>
+        <h3>MorphDemo im RAM</h3>
+        <p>
+          Bei C, C++ und Assembler zählt die Größe der kompilierten Objektdatei inklusive Symbolen, ohne das
+          gemeinsame Aufnahmeprogramm. Die Renderzeit ist der Median aus drei Programmstarts mit Berechnung
+          und Ausgabe aller 900 Bilder mit Ton auf einer CPU. Ältere JavaScript-Vorlagen messen die
+          Quellcodegröße und die gesamte Prüfzeit. Das Original verlangt drei ausführbare Linux-Dateien mit
+          exakten Größen.
+        </p>
+        <p>
+          Der isolierte Worker berechnet 900 RGB-Bilder mit 128 × 72 Pixeln und 720.000 Mono-Samples. In
+          jeder Sekunde muss sich mindestens ein Bild ändern und die Spannweite der 16-Bit-Samples
+          mindestens 256 betragen. Die Arbeitszeit misst die Agenten, die Renderzeit steht separat.
+        </p>
+        <p>
+          Das ist eine technische Prüfung. Beurteile beim Ansehen selbst die drei Phasen, Übergänge, Musik,
+          Synchronität und den MORPH-Schriftzug. Beim Agentenvergleich ändern sich CLI und Modell zusammen.
+          Codex meldet keine USD-Kosten.
+        </p>
+      </div>
+      <div id="liveGuide" hidden>
+        <h3>Agenten im Vergleich</h3>
+        <p>
+          Beide Varianten erhalten dieselbe Aufgabe und denselben Startcode. Beim Test-Review entwirft eine
+          neue Sitzung einen zusätzlichen Test. Nur wenn das Ergebnis von der Erwartung abweicht, darf der
+          Agent die Lösung einmal überarbeiten.
+        </p>
+        <p>
+          Paarlauf führt jede Lösung in Docker aus. Für jeden verdeckten Test vergleicht es die Rückgabe mit
+          der vorher festgelegten Antwort. Jede Abweichung zählt als ein Mangel. Alle Tests müssen bestehen.
+        </p>
+        <p>
+          Bei einem Modellvergleich bleiben Effort und Workflow gleich. Beim Effort-Vergleich ändert sich
+          nur der angeforderte Denkaufwand. Unter „Durchläufe“ steht die von Claude gemeldete Modell-ID. Ob
+          das Modell den Effort tatsächlich umgesetzt hat, lässt sich daraus nicht ablesen.
+        </p>
+        <p>
+          Beim Anbietervergleich wechseln Modell und Schnittstelle gemeinsam. LM Studio und Ollama erhalten
+          die Aufgabe über den lokalen Server. Pi nutzt den angegebenen Anbieter. Für diese drei gilt die
+          Standardeinstellung des jeweiligen Modells. Codex meldet Token, aber keinen USD-Betrag oder
+          bestätigten Modellnamen. Das USD-Limit gilt nur für Claude. Die Arbeitszeit enthält das Review und
+          eine mögliche Korrektur. Die abschließende Prüfung läuft separat. Die USD-Werte sind Schätzungen
+          zum API-Tarif. Die Tokens enthalten auch Cache-Zugriffe.
+        </p>
+      </div>
+      <p id="demoGuide" hidden>
+        In der erfundenen Rabattaufgabe gilt ein Durchlauf mit höchstens einem Mangel als bestanden. Mit
+        Review kosten neun Erfolge zusammen 51 $, also 5,67 $ pro Erfolg. Ohne Review kosten sieben Erfolge
+        zusammen 42 $, also 6,00 $ pro Erfolg.
+      </p>
+      <h3>Erfolgsquote</h3>
+      <p>
+        Erfolgreiche Durchläufe geteilt durch alle geplanten Durchläufe. Ein Durchlauf zählt höchstens
+        einmal, auch wenn mehrere Versuche nötig waren. Offene Durchläufe bleiben sichtbar.
+      </p>
+      <h3>Verbleibende Mängel</h3>
+      <p>
+        Summe der gemeldeten Mängel aus der letzten abgeschlossenen Bewertung je Durchlauf. Eine fehlende
+        Messung bleibt unbekannt. Das Bestehen der Pflichtprüfungen schließt kleinere Mängel nicht aus.
+      </p>
+      <h3>Kosten und Zeit</h3>
+      <p>
+        Die Arbeitskosten und Arbeitszeit umfassen alle Versuche einschließlich Fehlern und Timeouts. Die
+        Kosten pro Erfolg teilen die gesamten Arbeitskosten durch die Anzahl der Erfolge. Prüfkosten werden
+        separat ausgewiesen.
+      </p>
+      <h3>Aussagekraft</h3>
+      <p>
+        Ein Vergleich beschreibt die erfasste Aufgabe. Wiederholungen zeigen Schwankungen. Prüfe den Befund
+        an einer bisher ungenutzten Aufgabe, bevor du den Workflow änderst.
+      </p>
+    </template>
+  </body>
+</html>

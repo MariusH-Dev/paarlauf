@@ -1,0 +1,378 @@
+.libPage {
+  --lib-muted: var(--muted);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.47;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.libPage .libLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.libPage .libLine > * {
+  min-width: 0;
+}
+.libPage button,
+.libPage select,
+.libPage input,
+.libPage summary {
+  min-height: 44px;
+}
+.libPage button {
+  padding: 8px 12px;
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.libPage button:disabled {
+  cursor: not-allowed;
+}
+.libPage .libLink,
+.libPage .libName {
+  color: var(--blue);
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+.libPage .libLink:hover,
+.libPage .libName:hover {
+  background: var(--paper);
+}
+.libPage :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.libPage .libHint,
+.libPage .libHelp {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--lib-muted);
+}
+.libPage .libTitle {
+  margin-bottom: 16px;
+}
+.libTitle > div,
+.libResults strong,
+.libTray strong,
+.libHelp span {
+  flex: 1 1 260px;
+}
+.libTitle h1 {
+  margin-bottom: 4px;
+}
+.libPage .libAlert:not(:empty) {
+  padding: 12px 16px;
+  background: #fff1f1;
+  color: #962836;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.libPage .libHelp {
+  margin-bottom: 12px;
+  background: var(--paper);
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 4px 8px 4px 16px;
+}
+.libPage .libTray {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.libPage .libPanel {
+  padding: 12px 0 0;
+}
+.libPage .libList {
+  border-block: 1px solid var(--line);
+}
+.libSearch,
+.libFields {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+  grid-template-columns: 2fr repeat(2, minmax(0, 1fr));
+}
+.libFields {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  margin: 0 0 16px;
+}
+.libSearch label,
+.libFields label {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.libSearch select,
+.libFields select,
+.libPage input {
+  min-width: 0;
+  font-size: 14px;
+}
+.libPage summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.libPage .libMore > summary {
+  color: var(--blue);
+}
+.libMore h2 {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.libMore p {
+  margin: 8px 0;
+}
+.libPage .libMeasures button,
+.libPage .libChips button,
+.libPage .libSelected button {
+  font-size: 13px;
+  border-radius: 24px;
+}
+.libMeasures button[aria-pressed='true'],
+.libPage .libChips button:not(.libLink),
+.libPage .libSelected button {
+  background: var(--tintBlue);
+  border-color: #cdd4ff;
+  color: #0055aa;
+}
+.libMeasures button[aria-pressed='true']::before {
+  content: '✓';
+}
+.libPage .libChips:not(:empty) {
+  padding: 12px 0 4px;
+  border-top: 1px solid #e6e9f1;
+}
+.libPage .libResults {
+  margin: 16px 0 8px;
+}
+.libPage .libEmpty {
+  padding: 24px;
+  color: var(--lib-muted);
+}
+.libPage .libRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 16px 20px 16px 8px;
+  scroll-margin-block: 96px 160px;
+}
+.libPage .libRow + .libRow {
+  border-top: 1px solid var(--line);
+}
+.libRow:first-child {
+  border-radius: 14px 14px 0 0;
+}
+.libRow:last-child {
+  border-radius: 0 0 14px 14px;
+}
+.libPage .libPicked {
+  background: var(--tintBlue);
+  box-shadow: inset 4px 0 var(--blue);
+}
+.libPage .libCheck {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  min-height: 44px;
+}
+.libPage .libCheck input {
+  margin: 0;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.libPage .libCheck input:disabled {
+  cursor: not-allowed;
+}
+.libPage .libInfo {
+  grid-column: 2;
+}
+.libPage .libInfo p + p {
+  margin-top: 4px;
+}
+.libPage .libName {
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  text-align: left;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.libPage .libName:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.libStatus {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 650;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.libLocal {
+  background: #e2f5ef;
+  color: #006557;
+}
+.libExternal {
+  background: #fff0d9;
+  color: #754700;
+}
+.libPage .libTray {
+  position: sticky;
+  bottom: 8px;
+  z-index: 2;
+  margin-top: 12px;
+  box-shadow: 0 4px 20px #0001;
+  padding: 12px 16px;
+  border-color: var(--line);
+}
+.libPage .libSelected {
+  flex-wrap: nowrap;
+  padding: 4px;
+  overflow-x: auto;
+  margin-bottom: 4px;
+}
+.libPage .libSelected button {
+  flex: none;
+  white-space: nowrap;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.libPage .libDrawer {
+  margin: 0 0 0 auto;
+  border-radius: 16px 0 0 16px;
+  padding: 0 24px 24px;
+  width: min(580px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  overscroll-behavior: contain;
+  color: var(--ink);
+}
+.libDrawer .libDrawerTop,
+.libDrawer .libDrawerFoot {
+  position: sticky;
+  background: white;
+  padding: 12px 0;
+  z-index: 1;
+}
+.libDrawer .libDrawerTop {
+  top: 0;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.libDrawer .libDrawerFoot {
+  bottom: -24px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+.libPage .libDrawer p {
+  color: var(--lib-muted);
+}
+.libDrawer dl {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+  font-size: 14px;
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 12px;
+}
+.libDrawer dt {
+  font-weight: 600;
+}
+.libDrawer dd {
+  margin: 0;
+}
+.libDrawer details {
+  border-top: 1px solid var(--line);
+}
+.libDrawer pre {
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  max-height: 32vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+.libDrawer a {
+  color: var(--blue);
+  display: inline-block;
+  padding-block: 12px;
+  text-underline-offset: 3px;
+}
+@media (max-width: 729px) {
+  .libPage .libTitle > div {
+    flex: 1 1 100%;
+  }
+  .libPage .libPanel {
+    padding: 12px 0 4px;
+  }
+  .libSearch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .libSearch input {
+    grid-column: 1/-1;
+  }
+  .libPage .libRow {
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    padding: 12px 12px 12px 0;
+    gap: 4px;
+  }
+  .libPage .libActions {
+    grid-column: 2;
+  }
+  .libPage .libInfo > .libLine {
+    margin-bottom: 8px;
+    gap: 4px;
+  }
+  .libPage .libTray {
+    bottom: 0;
+    padding: 8px 12px;
+    max-height: 45dvh;
+    overflow: auto;
+  }
+  .libTray strong {
+    flex-basis: auto;
+    font-size: 13px;
+  }
+  .libPage .libTray button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .libPage .libDrawer {
+    padding: 0 16px 16px;
+  }
+  .libDrawer .libDrawerFoot {
+    bottom: -16px;
+  }
+  .libDrawer dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .libDrawer dd + dt {
+    margin-top: 8px;
+  }
+}
