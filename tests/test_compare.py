@@ -4,7 +4,8 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from paarlauf.cli import compare, main
+from paarlauf.cli import main
+from paarlauf.completed import compare
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/completed.json"
 

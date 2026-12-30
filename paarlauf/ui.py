@@ -282,7 +282,7 @@ def open_files(files):
         return snapshot(*docs)
     data = docs[0]
     if isinstance(data, dict) and "runs" in data and "schema_version" not in data:
-        from paarlauf.cli import compare
+        from .completed import compare
 
         return {"legacy": compare(data)}
     validate_report(data)

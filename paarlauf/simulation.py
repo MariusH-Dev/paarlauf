@@ -183,4 +183,24 @@ def commands(sub):
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--wall-s", type=int, default=60, help="1–120 virtual seconds per slot")
     parser.add_argument("--study-id", help="sim- plus 32 lowercase hex digits, reuse to resume")
+    parser.add_argument("--summary", action="store_true", help="print a compact table instead of JSON")
     parser.set_defaults(run=run)
+
+
+def summary(report: dict) -> str:
+    """Render a finished simulation. Work totals exclude the separate judging fee."""
+    lines = [
+        f"Synthetic · {report['task_id']}",
+        "",
+        f"{'Workflow':<19}  {'Passed':>6}  {'Timeouts':>8}  {'Defects':>7}  {'Work s':>6}  {'Work USD':>8}",
+    ]
+    for row in report["variants"]:
+        name = f"{row['id']}  {row['workflow']}"
+        passed = f"{row['accepted']}/{row['planned']}"
+        defects = row["defects_total"] if row["defects_samples"] == row["planned"] else "?"
+        lines.append(
+            f"{name:<19}  {passed:>6}  {row['by_status']['timeout']:>8}  {defects:>7}  "
+            f"{row['work_s']:>6.0f}  {row['work_usd']:>8.2f}"
+        )
+    lines.extend(["", "Virtual time and cost. No model calls. ? = incomplete measurement."])
+    return "\n".join(lines)
