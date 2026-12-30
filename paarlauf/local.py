@@ -4,7 +4,8 @@ import json
 import os
 import random
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
+from pathlib import Path
 
 
 @contextmanager
@@ -32,12 +33,20 @@ def save_source(path, source):
         out.write(source.encode("utf-8"))
 
 
-def persist(path, value):
-    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as out:
-        json.dump(value, out, indent=2, allow_nan=False)
-        out.flush()
-        os.fsync(out.fileno())
-    os.replace(out.name, path)
+def persist(path: Path, value: object) -> None:
+    """Replace a journal atomically, removing private staging data if writing fails."""
+    staged = tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
+    try:
+        with staged:
+            json.dump(value, staged, indent=2, allow_nan=False)
+            staged.flush()
+            os.fsync(staged.fileno())
+        os.replace(staged.name, path)
+    except BaseException:
+        with suppress(FileNotFoundError):
+            os.unlink(staged.name)
+        raise
+
     fd = os.open(path.parent, os.O_RDONLY)
     try:
         os.fsync(fd)
