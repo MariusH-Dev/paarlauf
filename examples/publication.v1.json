@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "url": "https://example.org/studies/example",
+  "revision": "publication-v1",
+  "retrieved_at": "2026-12-15T00:00:00Z",
+  "model": "fixture-model-v1",
+  "config": "default-v1",
+  "suite": "review-v1",
+  "score": null
+}

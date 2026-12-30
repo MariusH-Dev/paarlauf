@@ -1,0 +1,87 @@
+[
+  {
+    "schema_version": 1,
+    "study_id": "demo-cpu",
+    "attempt_id": "A1-1",
+    "slot_id": "A1",
+    "attempt_no": 1,
+    "variant": {
+      "id": "A",
+      "model": "fixture-model-v1",
+      "config": "default-v1",
+      "workflow": "baseline-v1",
+      "cli": "fixture-cli-v1"
+    },
+    "conditions": {
+      "prompt": "a22d46319bc8433360517a62306b26befdc30ac1a738e2f7ebd7c9148c93e6d7",
+      "fixtures": "bd5c65cf151f1d183902fa0970b92aeb51e3ffbee17c1efdc9c8334a354bee70",
+      "rubric": "6d438e824ee9e16b9d053ef2d2a516acc1096dbc83b909725a36f76b0eeb058a",
+      "hidden_checks": "e0afd7474d6f0c1b7fe02825b2776a5026cee74ab7fd4270870e6aa50887bd40",
+      "tools": "fixture-tools-v1",
+      "environment": "fixture-mac-arm64-v1",
+      "seed": 42,
+      "accounting": "fixture-prices-v1"
+    },
+    "started_at": "2026-12-15T10:03:00Z",
+    "ended_at": "2026-12-15T10:04:00Z",
+    "status": "completed",
+    "accepted": false,
+    "defects": null,
+    "recall": null,
+    "elapsed_s": 60,
+    "tokens": 600,
+    "cost_usd": 2,
+    "judge_cost_usd": 0.1,
+    "observations": {
+      "host": {
+        "os": "macOS",
+        "arch": "arm64",
+        "gpu": "integrated",
+        "environment": "fixture-mac-arm64-v1",
+        "exclusive": true
+      },
+      "artifacts": [
+        {
+          "class": "cpu",
+          "built": true,
+          "status": "completed",
+          "bytes": 1234,
+          "standalone": true,
+          "duration_s": 60,
+          "frames": 1799,
+          "sample_pairs": 2880000,
+          "movement": true,
+          "audible": false,
+          "cpu_only": null,
+          "timed_live": true,
+          "init_ms": 2,
+          "peak_bytes": 1048576,
+          "cpu_s": 5,
+          "median_ms": 3.5,
+          "p95_ms": 5,
+          "missed": 1,
+          "underruns": 0,
+          "clipped": 0,
+          "drift_ms": 0
+        }
+      ],
+      "reviews": [
+        {
+          "reviewer": "blind-1",
+          "movement": 4,
+          "music": 1,
+          "sync": 1,
+          "coherence": 2
+        },
+        {
+          "reviewer": "blind-2",
+          "movement": 3,
+          "music": 1,
+          "sync": 1,
+          "coherence": 2
+        }
+      ],
+      "recordings": []
+    }
+  }
+]

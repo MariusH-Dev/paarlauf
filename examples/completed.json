@@ -1,0 +1,50 @@
+{
+  "task": "Synthetic checkout boundary",
+  "base": "fixture-v1",
+  "model": "example-model",
+  "scenario": "synthetic receipt handoff",
+  "runs": [
+    {
+      "id": "direct-1",
+      "workflow": "direct",
+      "defects": 1,
+      "recall": 0.75,
+      "cost_usd": 1.5
+    },
+    {
+      "id": "direct-2",
+      "workflow": "direct",
+      "defects": 1,
+      "recall": 0.65,
+      "cost_usd": 1.6
+    },
+    {
+      "id": "direct-3",
+      "workflow": "direct",
+      "defects": 2,
+      "recall": 0.85,
+      "cost_usd": 1.4
+    },
+    {
+      "id": "review-1",
+      "workflow": "review",
+      "defects": 0,
+      "recall": 0.9,
+      "cost_usd": 2.0
+    },
+    {
+      "id": "review-2",
+      "workflow": "review",
+      "defects": 1,
+      "recall": 0.8,
+      "cost_usd": 2.1
+    },
+    {
+      "id": "review-3",
+      "workflow": "review",
+      "defects": 0,
+      "recall": 0.95,
+      "cost_usd": 2.25
+    }
+  ]
+}

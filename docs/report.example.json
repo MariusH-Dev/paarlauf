@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "study_id": "demo-study-1",
+  "origin": "synthetic",
+  "suite": "review-v1",
+  "task_class": "bugfix",
+  "task_id": "case-01",
+  "base": "fixture-v1",
+  "factor": "workflow",
+  "baseline_id": "A",
+  "report_id": "demo-report-1",
+  "complete": true,
+  "variants": [
+    {
+      "id": "A",
+      "model": "fixture-model-v1",
+      "config": "default-v1",
+      "workflow": "baseline-v1",
+      "cli": "fixture-cli-v1",
+      "planned": 1,
+      "started": 1,
+      "attempts": 1,
+      "unresolved": 0,
+      "by_status": {
+        "completed": 1,
+        "failed": 0,
+        "timeout": 0,
+        "cancelled": 0
+      },
+      "accepted": 1,
+      "defects_total": null,
+      "defects_samples": 0,
+      "recall_median": null,
+      "recall_samples": 0,
+      "work_usd": 2.0,
+      "judge_usd": 0.1,
+      "work_s": 60.0,
+      "work_usd_per_acceptance": 2.0
+    },
+    {
+      "id": "B",
+      "model": "fixture-model-v1",
+      "config": "default-v1",
+      "workflow": "independent-review-v1",
+      "cli": "fixture-cli-v1",
+      "planned": 1,
+      "started": 1,
+      "attempts": 2,
+      "unresolved": 0,
+      "by_status": {
+        "completed": 1,
+        "failed": 0,
+        "timeout": 1,
+        "cancelled": 0
+      },
+      "accepted": 1,
+      "defects_total": null,
+      "defects_samples": 0,
+      "recall_median": null,
+      "recall_samples": 0,
+      "work_usd": 2.2,
+      "judge_usd": 0.1,
+      "work_s": 90.0,
+      "work_usd_per_acceptance": 2.2
+    }
+  ]
+}

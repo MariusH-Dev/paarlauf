@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "study_id": "demo-study-1",
+  "origin": "synthetic",
+  "suite": "review-v1",
+  "task_class": "bugfix",
+  "task_id": "case-01",
+  "base": "fixture-v1",
+  "factor": "workflow",
+  "baseline_id": "A",
+  "conditions": {
+    "prompt": "a22d46319bc8433360517a62306b26befdc30ac1a738e2f7ebd7c9148c93e6d7",
+    "fixtures": "bd5c65cf151f1d183902fa0970b92aeb51e3ffbee17c1efdc9c8334a354bee70",
+    "rubric": "6d438e824ee9e16b9d053ef2d2a516acc1096dbc83b909725a36f76b0eeb058a",
+    "hidden_checks": "e0afd7474d6f0c1b7fe02825b2776a5026cee74ab7fd4270870e6aa50887bd40",
+    "tools": "fixture-tools-v1",
+    "environment": "fixture-env-v1",
+    "seed": 42,
+    "accounting": "fixture-prices-v1"
+  },
+  "budget": {
+    "wall_s": 120,
+    "tokens": 4000,
+    "usd": 3,
+    "max_attempts": 2
+  },
+  "variants": [
+    {
+      "id": "A",
+      "model": "fixture-model-v1",
+      "config": "default-v1",
+      "workflow": "baseline-v1",
+      "cli": "fixture-cli-v1"
+    },
+    {
+      "id": "B",
+      "model": "fixture-model-v1",
+      "config": "default-v1",
+      "workflow": "independent-review-v1",
+      "cli": "fixture-cli-v1"
+    }
+  ],
+  "slots": [
+    {
+      "id": "A1",
+      "variant_id": "A",
+      "repetition": 1,
+      "position": 2
+    },
+    {
+      "id": "B1",
+      "variant_id": "B",
+      "repetition": 1,
+      "position": 1
+    }
+  ]
+}
