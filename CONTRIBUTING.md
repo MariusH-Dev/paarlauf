@@ -46,3 +46,17 @@ Keep the dashboard in German and the technical reference in English.
 Distinguish missing measurements from zero and completed execution from
 acceptance. Keep [sensitive material](SECURITY.md) out of fixtures and
 screenshots.
+
+## Check an installed build
+
+After building in a clean checkout, install the wheel in a fresh virtual
+environment and run the smoke test in isolated mode.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-index --no-deps dist/*.whl
+.venv/bin/python -I tools/check_distribution.py
+```
+
+CI also checks the report fixture, browser flows, package metadata and
+Git history. The workflow has read-only repository permissions.
