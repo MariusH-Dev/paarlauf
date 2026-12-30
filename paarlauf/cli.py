@@ -79,9 +79,43 @@ def main(argv=None):
     command.add_argument("attempts", type=Path)
     command.add_argument("--report-id", required=True, help="unique ID for this report revision")
     command.add_argument("--supersedes")
-    from . import av, capture, exchange, feed, judge, regression, replay, runner, simulation, study
+    from . import (
+        agent_replay,
+        analyzer,
+        av,
+        capture,
+        exchange,
+        experiment,
+        feed,
+        hardware,
+        judge,
+        regression,
+        replay,
+        repository,
+        runner,
+        setup,
+        simulation,
+        study,
+    )
 
-    for module in (av, capture, exchange, feed, judge, regression, replay, runner, simulation, study):
+    for module in (
+        agent_replay,
+        analyzer,
+        av,
+        capture,
+        exchange,
+        experiment,
+        feed,
+        hardware,
+        judge,
+        regression,
+        replay,
+        repository,
+        runner,
+        setup,
+        simulation,
+        study,
+    ):
         module.commands(sub)
     args = parser.parse_args(argv)
     if hasattr(args, "run"):

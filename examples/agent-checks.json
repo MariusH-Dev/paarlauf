@@ -1,0 +1,5 @@
+[
+  {"command": "node -p 'require(\"./examples/eligible.js\")(18)'", "expected": "true"},
+  {"files": {"probe.js": "const solve = require('./examples/eligible.js'); console.log([17, 18.5, '20'].map(solve).join(','))"},
+   "command": "node probe.js", "expected": "false,false,false"}
+]

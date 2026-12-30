@@ -1,0 +1,15 @@
+{
+  "name": "Double an integer",
+  "task": "Read an integer between -1000 and 1000 from stdin. Write twice that number as a decimal integer.",
+  "example": {"input": "2\n", "expected": "4"},
+  "program": {
+    "languages": ["python", "c", "cpp", "js"],
+    "limits": {"cpus": 1, "memory_mib": 256, "seconds": 5},
+    "reference": {"language": "python", "source": "print(2 * int(input()))"}
+  },
+  "checks": [
+    {"label": "Negative", "input": "-3\n", "expected": "-6", "weight": 3},
+    {"label": "Zero", "input": "0\n", "expected": "0", "weight": 1}
+  ],
+  "guidelines": ["Keep input handling clear.", "Avoid unnecessary dependencies."]
+}

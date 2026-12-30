@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task_id": "age-project",
+  "base": "6fdd77cf6ab7ca7ced038cab9286506757946239",
+  "prompt": "Make examples/eligible.js export solve as a CommonJS function. Accept only integer ages of at least 18. Add a separate regression test under examples/age-test.js and run it.",
+  "visible": "node examples/age-test.js",
+  "scope": "repository",
+  "protected": [
+    "tests/test_report.py"
+  ],
+  "preflight": "node -e \"require('node:test')\""
+}

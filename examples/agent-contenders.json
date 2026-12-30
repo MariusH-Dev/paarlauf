@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "contenders": [
+    {"id": "A", "provider": "claude-code", "model": "sonnet", "effort": "low"},
+    {"id": "B", "provider": "claude-code", "model": "sonnet", "effort": "low", "review": true}
+  ]
+}
