@@ -1,0 +1,4 @@
+[
+  {"input": 17, "expected": false},
+  {"input": 18, "expected": true}
+]
