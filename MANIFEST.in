@@ -3,3 +3,4 @@ recursive-include examples *.json *.js *.Dockerfile
 recursive-include tests *.py *.cjs
 recursive-include tools *.mjs *.html *.py *.cjs
 include install.sh
+include CONTRIBUTING.md SECURITY.md .prettierrc.json
