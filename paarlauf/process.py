@@ -31,7 +31,7 @@ def cli_version(program, name):
             raise ValueError(name + " unavailable") from None
 
 
-def _exchange(proc, payload, deadline, control, stream):
+def _exchange(proc, payload, deadline, control, stream, output_limit):
     output = bytearray()
     position = 0
     with selectors.DefaultSelector() as selector:
@@ -60,7 +60,7 @@ def _exchange(proc, payload, deadline, control, stream):
                     selector.unregister(key.fd)
                     continue
                 output.extend(chunk)
-                if len(output) > 16 * 1024 * 1024:
+                if len(output) > output_limit:
                     raise ValueError("provider output limit")
                 if stream:
                     while (end := output.find(b"\n", position)) >= 0:
@@ -69,7 +69,9 @@ def _exchange(proc, payload, deadline, control, stream):
     return bytes(output)
 
 
-def run_process(command, payload, deadline, control, *, stream=None, claude_url=None):
+def run_process(
+    command, payload, deadline, control, *, stream=None, claude_url=None, output_limit=16 * 1024 * 1024
+):
     control()
     if time.monotonic() >= deadline:
         raise Stopped("timeout")
@@ -90,7 +92,7 @@ def run_process(command, payload, deadline, control, *, stream=None, claude_url=
     ):
         try:
             observer = terminal.Stream(stream) if stream and terminal.active() else None
-            output = _exchange(proc, payload, deadline, control, observer)
+            output = _exchange(proc, payload, deadline, control, observer, output_limit)
         finally:
             if proc.poll() is None:
                 try:

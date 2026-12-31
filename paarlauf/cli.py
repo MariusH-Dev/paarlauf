@@ -21,6 +21,7 @@ COMMAND_MODULES = (
     "feed",
     "hardware",
     "judge",
+    "metal",
     "nights",
     "regression",
     "replay",

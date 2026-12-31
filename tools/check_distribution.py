@@ -22,6 +22,7 @@ def verify_package() -> None:
     assert any(str(path).endswith(".dist-info/licenses/LICENSE") for path in installed.files)
     package = Path(ui.__file__).parent
     assert package.resolve() != (ROOT / "paarlauf").resolve(), "imported the source tree"
+    assert (package / "metal_worker.m").is_file()
     assert (package / "analyzer.mjs").is_file()
     for name, _ in ui.ASSETS.values():
         assert (package / "web" / name).is_file(), name
