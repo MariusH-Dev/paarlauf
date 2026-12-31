@@ -98,3 +98,26 @@ jobs:
           printf '[extend]\nuseDefault = true\n' > defaults.toml
           ./gitleaks git --config defaults.toml --log-opts="--all --diff-merges=first-parent" \
             --redact --ignore-gitleaks-allow "$GITHUB_WORKSPACE"
+
+  gate:
+    name: gate
+    if: always()
+    needs: ["test", "dashboard", "package", "secrets-scan"]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Require explicit success from every expected job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ["RESULTS"])
+          expected = set(["test", "dashboard", "package", "secrets-scan"])
+          if set(results) != expected:
+              raise SystemExit("Unexpected job list")
+          failed = [name for name in sorted(expected) if results[name].get("result") != "success"]
+          if failed:
+              raise SystemExit("Missing success from " + ", ".join(failed))
+          PY

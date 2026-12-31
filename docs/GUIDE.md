@@ -39,7 +39,7 @@ See the [external benchmark radar](BENCHMARK_RADAR.md) for 17 candidate suites a
 
 Choose **Neuer Vergleich → Benchmark-Designer → Eigenes Programm**. The comparison goal sets the initial A/B variants. For a provider comparison, select the same model on both servers. Start in **Einrichtungsassistent** for five guided steps or **Manuelle Einrichtung** for all fields on one page. **Beispiel laden** fills a small integer task. You can save private copies offline. Use the [Docker runner](RUNNER.md#single-file-programs-in-the-benchmark-designer) and start the dashboard with `python3 -m paarlauf ui --library` for reference checks, AI drafts and live runs.
 
-1. Write a prompt and one visible example as plain text. Or choose **Mit KI erstellen** and describe the desired behavior, languages, edge cases and limits. Try “Read a list of integers and print its longest increasing run length. Allow Python and C++, use 256 MiB and include an empty list.” Approve one [drafting request](SETUP.md#ai-drafts), review the proposal and choose **In den Editor übernehmen**.
+1. Write a prompt and one visible example as plain text. Or choose **Mit AI erstellen** and describe the desired behavior, languages, edge cases and limits. Try “Read a list of integers and print its longest increasing run length. Allow Python and C++, use 256 MiB and include an empty list.” Approve one [drafting request](SETUP.md#ai-drafts), review the proposal and choose **In den Editor übernehmen**.
 2. Allow one or more of Python 3, C17, C++17 and JavaScript. With multiple languages each model chooses its own. Set CPU, memory and runtime limits per case. Provide a private reference program and 1–8 distinct hidden text cases with names and point weights. Inspect model-generated code and expected outputs carefully.
 3. Choose two variants independently, including two local models if desired. Set the work budget and optionally configure **Quellcode bewerten** for a separate, blinded source assessment. **Vorlage speichern** keeps a private copy including reference and checks in your local library.
 4. Authorize **Referenz in Docker prüfen**. The private reference must reproduce the visible example and every hidden answer. A failure identifies the affected case and blocks the run. Review the recipients, prompt and costs before separately approving **Beide starten**.
@@ -57,7 +57,7 @@ The same choice appears for **Einzelne Git-Funktion**, **Repository vergleichen*
 
 ### Draft a benchmark from a description
 
-Start with `python3 -m paarlauf ui --library` or `--repo .` for Git tasks. Choose **Neuer Vergleich → Eigene Funktion → Mit KI erstellen**. Try “Merge overlapping time intervals. Include unordered input, adjacent intervals and an empty list.” Select Codex, Claude Code or Pi via your installed CLI, or an installed LM Studio or Ollama model. Approve one drafting request.
+Start with `python3 -m paarlauf ui --library` or `--repo .` for Git tasks. Choose **Neuer Vergleich → Eigene Funktion → Mit AI erstellen**. Try “Merge overlapping time intervals. Include unordered input, adjacent intervals and an empty list.” Select Codex, Claude Code or Pi via your installed CLI, or an installed LM Studio or Ollama model. Approve one drafting request.
 
 Review the generated task, expected outputs and optional grading guidelines. **In den Editor übernehmen** copies the proposal into the regular editor. Pick the competing models and budget there. Drafting consumes its own model usage. A benchmark run still needs its own approval.
 

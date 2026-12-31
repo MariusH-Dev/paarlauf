@@ -14,7 +14,7 @@ Choose two models and **Vorgaben speichern** for **Neue Serie**. Defaults are lo
 
 ## AI drafts
 
-**Mit KI erstellen** is available for new tasks on a server started with `--library` or `--repo`. The two fixed simulations and the library editor keep their original flow. The drafting model is independent of every candidate, reviewer and saved series default.
+**Mit AI erstellen** is available for new tasks on a server started with `--library` or `--repo`. The two fixed simulations and the library editor keep their original flow. The drafting model is independent of every candidate, reviewer and saved series default.
 
 | Entry | Proposed fields | Choose locally |
 | --- | --- | --- |

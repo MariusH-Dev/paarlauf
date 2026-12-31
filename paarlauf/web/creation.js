@@ -22,7 +22,7 @@ function creationModes(form, submit, steps, options = {}) {
       'beforeend',
       '<button type="button" data-mode="ai" aria-pressed="false">' +
         icon('draft') +
-        '<span>Mit KI erstellen<small>Idee beschreiben und Entwurf prüfen</small></span></button>'
+        '<span>Mit AI erstellen<small>Idee beschreiben und Entwurf prüfen</small></span></button>'
     )
   }
   form.before(header)

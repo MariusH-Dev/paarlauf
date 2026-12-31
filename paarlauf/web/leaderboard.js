@@ -818,7 +818,7 @@
       (board.reviewDrift
         ? ' Codevergleich entfällt wegen unterschiedlicher Prüfmodelle oder Richtlinien.'
         : scored
-          ? ' Codepunkte sind getrennte KI-Einschätzungen.'
+          ? ' Codepunkte sind getrennte AI-Einschätzungen.'
           : '') +
       '</p>'
     return out
