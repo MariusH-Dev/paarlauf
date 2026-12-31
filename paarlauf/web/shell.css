@@ -743,7 +743,7 @@ body.pl {
   background: #eff6fc;
   line-height: 1.55;
 }
-.pl :is(.switch, .axis, .communityPanel > h2 + .row) {
+.pl :is(.switch, .axisOptions, .communityPanel > h2 + .row) {
   padding: 3px;
   gap: 3px;
   background: #ededf0;
@@ -774,7 +774,6 @@ body.pl {
   outline-color: var(--blue);
 }
 .pl .axis legend {
-  margin: -3px -3px 0;
   padding-bottom: 12px;
 }
 .pl .progress li {

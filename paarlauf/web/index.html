@@ -410,10 +410,12 @@
         <div id="comparePage" hidden>
           <fieldset class="axis">
             <legend>Was möchtest du vergleichen?</legend>
-            <label><input type="radio" name="factor" value="bundle" />Anbieter</label>
-            <label><input type="radio" name="factor" value="workflow" checked />Workflow</label>
-            <label><input type="radio" name="factor" value="model" />Modell</label>
-            <label><input type="radio" name="factor" value="effort" />Effort</label>
+            <div class="axisOptions">
+              <label><input type="radio" name="factor" value="bundle" />Anbieter</label>
+              <label><input type="radio" name="factor" value="workflow" checked />Workflow</label>
+              <label><input type="radio" name="factor" value="model" />Modell</label>
+              <label><input type="radio" name="factor" value="effort" />Effort</label>
+            </div>
           </fieldset>
           <label id="pairing" hidden
             >Anbieter für A und B
