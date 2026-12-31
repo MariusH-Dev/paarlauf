@@ -187,7 +187,7 @@
       add(
         review,
         'summary',
-        'Separate KI-Bewertung' + (q.score == null ? '' : ' · ' + num(q.score, 1) + ' / 100')
+        'Separate AI-Bewertung' + (q.score == null ? '' : ' · ' + num(q.score, 1) + ' / 100')
       )
       add(review, 'small', q.model + ' · ohne Einfluss auf das Prüfergebnis')
       if (!q.ratings) add(review, 'p', 'Keine Einzelbewertungen verfügbar.')

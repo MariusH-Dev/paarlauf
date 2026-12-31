@@ -4,7 +4,7 @@
 // underlying editor owns the candidate settings and the separate run approval.
 const draftKinds = {
   program: [
-    'Beschreibe Eingabe, Ausgabe und Grenzfälle. Nenne gewünschte Sprachen und Ressourcen oder lass die KI Vorschläge machen.',
+    'Beschreibe Eingabe, Ausgabe und Grenzfälle. Nenne gewünschte Sprachen und Ressourcen oder lass die AI Vorschläge machen.',
     'Lies eine Zeile ganzer Zahlen. Gib die längste aufsteigende Teilfolge aus. Python oder C++, 256 MiB.',
     'Übernimmt Aufgabe, Beispiel, Sprachen, Ressourcen, verdeckte Tests, Referenzprogramm und Richtlinien. Prüfe den Quelltext vor der lokalen Ausführung.',
   ],
@@ -129,7 +129,7 @@ function draftWriter({ kind }, apply) {
     }
     if (token !== serial) return
     if (!live.enabled) {
-      info.textContent = 'KI-Entwürfe sind offline deaktiviert. Starte Paarlauf mit --library oder --repo.'
+      info.textContent = 'AI-Entwürfe sind offline deaktiviert. Starte Paarlauf mit --library oder --repo.'
       model.replaceChildren(new Option('Offline', ''))
       return
     }

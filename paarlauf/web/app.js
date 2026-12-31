@@ -428,7 +428,7 @@ function qualityPanel(pair) {
     '<section id="codeQuality"><div class="row"><h2>Quellcodebewertung</h2><button class="plain" id="qualityExport">' +
     icon('download') +
     'Bewertung</button></div>' +
-    '<p class="small">KI-Einschätzung von ' +
+    '<p class="small">AI-Einschätzung von ' +
     esc(providerName(spec.provider)) +
     ' · ' +
     esc(spec.model) +
