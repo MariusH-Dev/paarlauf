@@ -111,6 +111,7 @@ def append(args, *, check_revision=None):
                 "agent-replay-v1",
                 "ram-av-v1",
                 "ram-native-v1",
+                "ram-metal-v1",
             ),
             "manual study",
         )

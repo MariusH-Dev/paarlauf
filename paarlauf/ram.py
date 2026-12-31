@@ -1,4 +1,4 @@
-"""Fixed-size RGB and PCM recordings for native and legacy JS submissions."""
+"""Fixed-size RGB and PCM recordings for native, Metal and legacy JS submissions."""
 
 import hashlib
 import time
@@ -56,10 +56,12 @@ def metrics(raw):
     return motion, sound
 
 
-def evaluate(docker, directory, source, kib, control, observations, *, compiled=False):
+def evaluate(worker, directory, source, kib, control, observations, *, compiled=False, gpu=False):
     extension = (
         {"c": "c", "cpp": "cpp", "asm": "s"}.get(native.language_of(source), "txt") if compiled else "js"
     )
+    if gpu:
+        extension = "txt"
     save_source(directory / ("solution." + extension), source)
     start = time.monotonic()
     encoded = source.encode()
@@ -67,12 +69,14 @@ def evaluate(docker, directory, source, kib, control, observations, *, compiled=
     observations["ram"] = evidence
     evidence["source_sha256"] = hashlib.sha256(encoded).hexdigest()
     raw = None
-    if compiled:
-        raw = native.render(docker, source, evidence, start + 30, control)
+    if gpu:
+        raw = worker.render(source, evidence, control)
+    elif compiled:
+        raw = native.render(worker, source, evidence, start + 30, control)
     else:
         evidence["bytes"] = len(encoded)
         if len(encoded) <= evidence["limit"]:
-            raw = docker.run(uuid.uuid4().hex, "ram", {"source": source}, start + 30, control)
+            raw = worker.run(uuid.uuid4().hex, "ram", {"source": source}, start + 30, control)
     if raw is not None:
         control()
         evidence["movement"], evidence["sound"] = metrics(raw)

@@ -16,6 +16,7 @@ from . import (
     artifacts,
     community,
     hardware,
+    metal,
     native,
     nights,
     program,
@@ -156,7 +157,7 @@ def snapshot(plan, attempts):
                 if result := program.summary(obs.get("program"), checks):
                     view["evaluation"]["program"] = result
             evidence = obs.get("ram")
-            if plan["suite"] in (ram.SUITE, native.SUITE) and isinstance(evidence, dict):
+            if plan["suite"] in (ram.SUITE, native.SUITE, metal.SUITE) and isinstance(evidence, dict):
                 view["evaluation"]["ram"] = {
                     "capture": isinstance(evidence.get("sha256"), str),
                     "seconds": obs.get("judge_s") if type(obs.get("judge_s")) in (float, int) else None,
@@ -177,7 +178,18 @@ def snapshot(plan, attempts):
                     },
                     **{k: evidence.get(k) for k in ("movement", "sound") if type(evidence.get(k)) is bool},
                 }
-                if evidence.get("language") in tuple(native.LANGUAGES):
+                if plan["suite"] == metal.SUITE:
+                    gpu = view["evaluation"]["ram"]
+                    gpu["language"] = "metal"
+                    for key in ("gpu_ns", "buffer_bytes", "error_line"):
+                        if type(evidence.get(key)) is int and 0 < evidence[key] <= 10**12:
+                            gpu[key] = evidence[key]
+                    device = evidence.get("device")
+                    if isinstance(device, str) and re.fullmatch(r"Apple [A-Za-z0-9 .()-]{1,120}", device):
+                        gpu["device"] = device
+                    if evidence.get("status") == "formula":
+                        gpu["failure"] = "formula"
+                elif evidence.get("language") in tuple(native.LANGUAGES):
                     view["evaluation"]["ram"]["language"] = evidence["language"]
                 if evidence.get("status") in native.FAILURES:
                     view["evaluation"]["ram"]["failure"] = evidence["status"]

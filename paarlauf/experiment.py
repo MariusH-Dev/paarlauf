@@ -1,4 +1,4 @@
-"""One opt-in comparison. Each CLI receives text only. Candidate code runs only in Docker."""
+"""One opt-in comparison. Each CLI receives text only. Native submissions stay in Docker. Lichtspur accepts formulas only."""
 
 import hashlib
 import json
@@ -16,6 +16,7 @@ from . import (
     codex,
     judge,
     local_models,
+    metal,
     native,
     pi,
     program,
@@ -34,7 +35,7 @@ from .terminal import emit
 
 SUITE = "claude-function-v1"
 AGENT_SUITE = "agent-function-v1"
-LIVE_SUITES = ("agent-replay-v1", SUITE, AGENT_SUITE, ram.SUITE, native.SUITE, program.SUITE)
+LIVE_SUITES = ("agent-replay-v1", SUITE, AGENT_SUITE, ram.SUITE, native.SUITE, metal.SUITE, program.SUITE)
 WORKFLOWS = ("direct", "test-review", "self-check")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 DEFAULT_TOKENS = 100000
@@ -108,14 +109,16 @@ def _flag_contenders(args):
 def comparison(args):
     """Validate all requested providers before any catalog lookup or paid dispatch."""
     contenders = args.contenders if hasattr(args, "contenders") else _flag_contenders(args)
-    require(isinstance(contenders, list) and 2 <= len(contenders) <= len(CONTENDER_IDS), "contenders")
+    gpu = getattr(args, "renderer", None) == metal.SUITE
+    low, high = (1, 2) if gpu else (2, len(CONTENDER_IDS))
+    require(isinstance(contenders, list) and low <= len(contenders) <= high, "contenders")
     variants, seen = [], set()
     fields = ("cli", "model", "effort", "workflow")
     for key, item in zip(CONTENDER_IDS, contenders, strict=False):
         record(item, "contender", fields)
         require(all(isinstance(item[k], str) for k in fields), "contender values")
         cli, model, effort, flow = (item[k] for k in fields)
-        require(flow in WORKFLOWS, "workflow")
+        require(flow in WORKFLOWS and (not gpu or flow == "direct"), "workflow")
         if cli in ("claude-code", "codex"):
             require(re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9.-]{0,127}", model), "model")
             require(effort in (EFFORTS if cli == "claude-code" else EFFORTS[:-1]), "effort")
@@ -132,6 +135,8 @@ def comparison(args):
         seen.add(identity)
         variants.append(dict(id=key, workflow=flow, model=model, config=config, cli=cli))
     changed = {k for k in fields if len({item[k] for item in contenders}) > 1}
+    if len(variants) == 1:
+        return "solo", variants
     if changed == {"workflow"}:
         factor = "workflow"
     elif changed in ({"model"}, {"effort"}):
@@ -163,6 +168,8 @@ def prepare(args):
     require(task.strip() and source.strip() and "\0" not in source, "task and text source")
     kib = getattr(args, "ram_kib", None)
     spec = getattr(args, "program", None)
+    if getattr(args, "renderer", None) == metal.SUITE:
+        require(kib is not None and spec is None and not getattr(args, "code_review", None), "Metal task")
     if spec is not None:
         checks, checks_hash = program.prepare(args, variants)
     elif kib is not None:
@@ -174,7 +181,10 @@ def prepare(args):
             and all(v["workflow"] != "test-review" for v in variants),
             "RAM configuration",
         )
-        renderer = native if getattr(args, "renderer", None) == native.SUITE else ram
+        renderer = {None: ram, native.SUITE: native, metal.SUITE: metal}.get(
+            getattr(args, "renderer", None)
+        )
+        require(renderer is not None, "renderer")
         require(json.loads(args.checks.read_text()) == renderer.CHECKS, "RAM checks")
         checks, checks_hash = renderer.CHECKS, digest(renderer.CHECKS)
     else:
@@ -212,10 +222,14 @@ def prepare(args):
         contract = renderer.instructions(kib)
         if renderer is native:
             task_class = f"Native CPU · {kib} KiB"
+        if renderer is metal:
+            task_class = f"Lichtspur · Metal · {kib} KiB"
         conditions.update(
             prompt=digest([task, SYSTEM, contract, SELF]),
             rubric=digest([kib, checks, "signal per second v1"]),
-            environment=IMAGE + " " + digest(renderer.PROGRAM),
+            environment=metal.environment()
+            if renderer is metal
+            else IMAGE + " " + digest(renderer.PROGRAM),
         )
     spec = getattr(args, "code_review", None)
     if isinstance(spec, Path):
@@ -296,7 +310,7 @@ def implement(prompt, flow, ask, docker, directory, deadline, control, observati
     return source, raw
 
 
-def execute(args, plan, slot, rows, prompt, checks, docker, control):
+def execute(args, plan, slot, rows, prompt, checks, worker, control):
     variant = next(v for v in plan["variants"] if v["id"] == slot["variant_id"])
     path = args.directory / "attempts.json"
     directory = args.directory / slot["id"]
@@ -384,33 +398,37 @@ def execute(args, plan, slot, rows, prompt, checks, docker, control):
         return re.sub(r"^```[\w+]*\s*|\s*```$", "", result.strip()).strip()
 
     try:
+        gpu = plan["suite"] == metal.SUITE
         compiled = plan["suite"] == native.SUITE
-        if plan["suite"] in (ram.SUITE, native.SUITE, program.SUITE):
+        if plan["suite"] in (ram.SUITE, native.SUITE, metal.SUITE, program.SUITE):
             instructions = (
                 program.instructions(args.program)
                 if plan["suite"] == program.SUITE
-                else (native if compiled else ram).instructions(args.ram_kib)
+                else (metal if gpu else native if compiled else ram).instructions(args.ram_kib)
             )
             if variant["workflow"] == "self-check":
                 instructions += " " + SELF
             source = candidate = ask("implement", dict(prompt, instructions=instructions))
         else:
             source, candidate = implement(
-                prompt, variant["workflow"], ask, docker, directory, deadline, control, observations
+                prompt, variant["workflow"], ask, worker, directory, deadline, control, observations
             )
         finished = time.monotonic()
         if finished >= deadline:
             raise runner.Stopped("timeout")
         row["elapsed_s"] = round(finished - start, 6)
-        emit("Docker", "Kompilieren und dreimal rendern" if compiled else "Lösung prüfen")
+        if gpu:
+            emit("Metal", "Formeln prüfen und dreimal auf der GPU rendern")
+        else:
+            emit("Docker", "Kompilieren und dreimal rendern" if compiled else "Lösung prüfen")
         if plan["suite"] == program.SUITE:
             candidate = None
             verdict, candidate = program.evaluate(
-                docker, directory, source, args.program, checks, control, observations
+                worker, directory, source, args.program, checks, control, observations
             )
-        elif plan["suite"] in (ram.SUITE, native.SUITE):
+        elif plan["suite"] in (ram.SUITE, native.SUITE, metal.SUITE):
             verdict = ram.evaluate(
-                docker, directory, source, args.ram_kib, control, observations, compiled=compiled
+                worker, directory, source, args.ram_kib, control, observations, compiled=compiled, gpu=gpu
             )
         else:
             fingerprint = dict(
@@ -420,7 +438,7 @@ def execute(args, plan, slot, rows, prompt, checks, docker, control):
                 evaluator="js-function-v1",
             )
             verdict = judge.execute(
-                docker, directory / "judgment.json", fingerprint, source, checks, control
+                worker, directory / "judgment.json", fingerprint, source, checks, control
             )
         observations["judge_s"] = verdict["judge_s"]
         row.update({key: verdict[key] for key in ("status", "accepted", "defects", "judge_cost_usd")})
@@ -471,19 +489,26 @@ def dispatch(args, plan, prompt, checks, control):
         control()
         require(not args.directory.exists(), "new experiment directory")
         with tempfile.TemporaryDirectory() as config:
-            docker = runner.Docker(config)
-            emit("Docker", "Isolation und Ressourcen prüfen")
-            platform = docker.verify()["platform"]
-            if plan["suite"] == program.SUITE:
-                require(getattr(args, "proven_platform", None) == platform, "reference platform")
-                program_worker.verify(docker, control, args.program["languages"], args.program["limits"])
-            if plan["suite"] == native.SUITE:
-                emit("Docker", "C, C++ und Assembler prüfen")
-                native.verify(docker, control)
-                prompt = dict(prompt, worker_target=native.target(platform))
-                conditions = plan["conditions"]
-                conditions["prompt"] = digest([conditions["prompt"], prompt["worker_target"]])
-            plan["conditions"]["environment"] += " " + platform
+            if plan["suite"] == metal.SUITE:
+                emit("Metal", "Apple-GPU und Bild- und Tonpuffer vor dem Modellaufruf prüfen")
+                worker = metal.Renderer(config, control)
+                plan["conditions"]["environment"] += " · " + worker.device
+            else:
+                worker = runner.Docker(config)
+                emit("Docker", "Isolation und Ressourcen prüfen")
+                platform = worker.verify()["platform"]
+                if plan["suite"] == program.SUITE:
+                    require(getattr(args, "proven_platform", None) == platform, "reference platform")
+                    program_worker.verify(
+                        worker, control, args.program["languages"], args.program["limits"]
+                    )
+                if plan["suite"] == native.SUITE:
+                    emit("Docker", "C, C++ und Assembler prüfen")
+                    native.verify(worker, control)
+                    prompt = dict(prompt, worker_target=native.target(platform))
+                    conditions = plan["conditions"]
+                    conditions["prompt"] = digest([conditions["prompt"], prompt["worker_target"]])
+                plan["conditions"]["environment"] += " " + platform
             analyzer.mark(plan)
             args.providers = {v["id"]: v["cli"] for v in plan["variants"]}
             versions = {"claude-code": version, "codex": codex.version, "pi": pi.version}
@@ -516,7 +541,7 @@ def dispatch(args, plan, prompt, checks, control):
                 reserved = getattr(args, "total_usd", None) is not None
                 for slot in plan["slots"]:
                     control()
-                    candidate = execute(args, plan, slot, rows, prompt, checks, docker, control)
+                    candidate = execute(args, plan, slot, rows, prompt, checks, worker, control)
                     if args.code_review:
                         sources[slot["id"]] = candidate
                     # Preserve the pair CLI's fail-stop policy. A series can continue after

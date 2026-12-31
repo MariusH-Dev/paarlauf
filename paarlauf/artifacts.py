@@ -9,7 +9,7 @@ import subprocess
 import sys
 from collections import Counter
 
-from . import agent_replay, native, program, ram, workcopy
+from . import agent_replay, metal, native, program, ram, workcopy
 from .exchange import digest
 from .experiment import LIVE_SUITES
 from .report import record, require, unique_fields
@@ -33,8 +33,10 @@ def available(folder, plan, attempts):
         return {}
     files = {}
     allowed = ("solution.js", "initial.js", "review.json", "judgment.json")
-    if plan["suite"] in (ram.SUITE, native.SUITE):
+    if plan["suite"] in (ram.SUITE, native.SUITE, metal.SUITE):
         source = NATIVE_SOURCES if plan["suite"] == native.SUITE else ("solution.js",)
+        if plan["suite"] == metal.SUITE:
+            source = ("solution.txt",)
         allowed = source + ("capture.bin", "judgment.json")
     if plan["suite"] == program.SUITE:
         allowed = program.SOURCES
@@ -180,7 +182,7 @@ def evidence(workspace, studies, data):
         return raw
     require(name in TEXT_FILES, "text selection")
     raw = _read(folder, name, MAX_SOURCE, slot)
-    if plan["suite"] in (ram.SUITE, native.SUITE) and name in SOURCES:
+    if plan["suite"] in (ram.SUITE, native.SUITE, metal.SUITE) and name in SOURCES:
         require(
             isinstance(metadata, dict) and metadata.get("source_sha256") == hashlib.sha256(raw).hexdigest(),
             "RAM source",

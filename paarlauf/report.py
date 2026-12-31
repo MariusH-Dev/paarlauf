@@ -87,7 +87,10 @@ def validate_identity(plan):
         label(plan[key], key)
     require(plan["origin"] in ("synthetic", "local"), "origin")
     factor = plan["factor"]
-    require(factor in ("model", "workflow", "cli", "bundle"), "factor")
+    if factor == "solo":
+        require(plan["suite"] == "ram-metal-v1", "solo suite")
+    else:
+        require(factor in ("model", "workflow", "cli", "bundle"), "factor")
 
 
 def validate_plan(plan):
@@ -112,7 +115,11 @@ def validate_plan(plan):
 def validate_variants(plan):
     variants = plan["variants"]
     factor = plan["factor"]
-    require(isinstance(variants, list) and len(variants) >= 2, "variants")
+    require(isinstance(variants, list), "variants")
+    if factor == "solo":
+        require(plan["suite"] == "ram-metal-v1" and len(variants) == 1, "solo variant")
+    else:
+        require(len(variants) >= 2, "variants")
     ids = set()
     for variant in variants:
         validate_variant(variant)

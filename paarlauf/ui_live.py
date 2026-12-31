@@ -11,7 +11,19 @@ import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import analyzer, codex, experiment, hardware, local_models, native, program, ram, runner, terminal
+from . import (
+    analyzer,
+    codex,
+    experiment,
+    hardware,
+    local_models,
+    metal,
+    native,
+    program,
+    ram,
+    runner,
+    terminal,
+)
 from .local import persist
 from .report import number, record, require
 from .series import Series
@@ -203,7 +215,13 @@ class Live:
                         saved.append(data)
                 except (ValueError, RecursionError, OSError, OverflowError):
                     continue
-        return dict(enabled=self.enabled, builtins=catalog, saved=saved)
+        return dict(
+            enabled=self.enabled,
+            builtins=catalog,
+            saved=saved,
+            metal=metal.library(),
+            metal_available=metal.supported(),
+        )
 
     def prepare(self, data, *, contenders=None):
         settings = (
@@ -217,7 +235,18 @@ class Live:
             "local_provider",
             "pi_model",
         )
-        if isinstance(data, dict) and "program" in data:
+        if isinstance(data, dict) and data.get("renderer") == metal.SUITE:
+            record(
+                data,
+                "Metal demo",
+                (*FIELDS, "ram_kib", "renderer", "contenders"),
+                ("usd", "tokens", "seed"),
+            )
+            require(
+                data["repo"] is None and contenders is None and data["a"] == data["b"] == "direct",
+                "standalone Metal demo",
+            )
+        elif isinstance(data, dict) and "program" in data:
             record(
                 data,
                 "program",
@@ -243,7 +272,7 @@ class Live:
         if "code_review" in data:
             require(isinstance(data["code_review"], dict), "code review")
         if "renderer" in data:
-            require(data["renderer"] == native.SUITE and "ram_kib" in data, "renderer")
+            require(data["renderer"] in (native.SUITE, metal.SUITE) and "ram_kib" in data, "renderer")
         if "ram_kib" in data:
             require(type(data["ram_kib"]) is int, "RAM size")
         require(all(isinstance(data[k], str) for k in settings if k in data), "model settings")
@@ -356,7 +385,9 @@ class Live:
             "capture path",
         )
         plan, rows, _ = read(folder)
-        require(plan["study_id"] == key and plan["suite"] in (ram.SUITE, native.SUITE), "RAM study")
+        require(
+            plan["study_id"] == key and plan["suite"] in (ram.SUITE, native.SUITE, metal.SUITE), "RAM study"
+        )
         hashes = [
             r["observations"]["ram"]["sha256"]
             for r in rows
@@ -385,6 +416,7 @@ class Live:
             return self.library()
         if action == "save":
             require(isinstance(data, dict) and data.get("repo") is None, "inline template")
+            require(data.get("renderer") != metal.SUITE, "standalone Metal demo")
             self.prepare(data)
             self.templates.mkdir(mode=0o700, parents=True, exist_ok=True)
             require(not self.templates.is_symlink(), "template directory")
@@ -419,6 +451,8 @@ class Live:
             self.stop = threading.Event()
             self.started = time.monotonic()
             self.job = dict(id=key, state="running", name=pending[2]["task_id"], events=[])
+            if pending[2]["suite"] == metal.SUITE:
+                self.job.update(suite=metal.SUITE, solo=len(pending[2]["variants"]) == 1)
             worker = analyzer.bind(self.job, capture, self.run)
             self.worker = threading.Thread(target=worker, args=pending[1:], daemon=False)
             self.worker.start()
@@ -456,6 +490,11 @@ class Live:
                 message = "Codex fehlt oder lässt sich nicht starten. Prüfe codex --version."
             elif str(exc) == "Claude Code unavailable":
                 message = "Claude Code fehlt oder lässt sich nicht starten. Prüfe claude --version."
+            elif not args.directory.exists() and plan["suite"] == metal.SUITE:
+                message = (
+                    "Metal-Start fehlgeschlagen. Prüfe Apple Silicon und die Xcode Command Line Tools "
+                    "mit python3 -m paarlauf metal-check. Es gab keinen Modellaufruf."
+                )
             elif not args.directory.exists() and isinstance(exc, ValueError):
                 message = "Docker-Prüfung fehlgeschlagen. Prüfe Image und Isolation mit python3 -m paarlauf doctor."
             else:
@@ -465,7 +504,9 @@ class Live:
                 "PL",
                 {
                     "cancelled": "Abgebrochen",
-                    "done": "Vergleich abgeschlossen",
+                    "done": "Einzellauf abgeschlossen"
+                    if plan["factor"] == "solo"
+                    else "Vergleich abgeschlossen",
                     "failed": message or "Vergleich fehlgeschlagen",
                 }[state],
             )
