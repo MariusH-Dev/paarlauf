@@ -1,0 +1,52 @@
+#metalSetup {
+  display: block;
+  margin: 0;
+}
+#metal fieldset {
+  min-width: 0;
+}
+#metal .metalModel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.72fr);
+}
+#metal .metalLimits {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+#metalTask,
+#metalOrder {
+  color: var(--ink);
+  padding: 14px 16px;
+  background: var(--tintBlue, #f3f6fc);
+  border-radius: 10px;
+}
+#metalOrder {
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+#metalOrder li + li {
+  margin-top: 8px;
+}
+#metal pre {
+  padding: 12px;
+  max-height: 15rem;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#metal summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+#metal small {
+  color: var(--muted);
+}
+#metal .confirm {
+  margin-top: 18px;
+}
+#metalBack {
+  margin-left: 0;
+}
+@media (max-width: 580px) {
+  #metal .metalModel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

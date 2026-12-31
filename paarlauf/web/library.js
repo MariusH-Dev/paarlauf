@@ -1,5 +1,6 @@
 'use strict'
 
+const metalTask = (s) => s?.renderer === 'ram-metal-v1'
 const libraryTime = (limit) => (limit == null ? 'Kein Zeitlimit' : 'Zeitlimit ' + limit + ' s')
 
 const measurementOptions = {
@@ -17,6 +18,11 @@ const measurementOptions = {
     'Rechenleistung',
     'CPU-Zeit, Bauzeit und Laufzeit pro Programmtest oder für 900 Bilder mit Ton.',
     'cpu performance fps durchsatz',
+  ],
+  gpu: [
+    'Mac-GPU',
+    'Lichtspur misst drei Renderdurchläufe auf der Mac-GPU mit Metal.',
+    'gpu apple silicon macos metal lichtspur solo',
   ],
   memory: [
     'Speicherbedarf',
@@ -58,7 +64,9 @@ function measurementsFor(s) {
     if (s.program.languages.some((id) => id === 'c' || id === 'cpp')) keys.push('binary')
   }
   if (s.renderer === 'ram-native-v1') keys.unshift('binary', 'cpu', 'memory')
-  keys.push('code', 'time', 'tokens')
+  if (metalTask(s)) keys.unshift('gpu')
+  else keys.push('code')
+  keys.push('time', 'tokens')
   if (s.code_review) keys.push('graded')
   if (
     s.program
@@ -104,6 +112,7 @@ function matchesTemplate(entry, query, category, selected, difficulty = '') {
 
 const taskFormat = 'paarlauf-template-v1'
 function portableTask(settings) {
+  if (metalTask(settings)) throw Error('Lichtspur ist als eigener Benchmark verfügbar.')
   if (settings.program) throw Error('Programmvorlagen mit Referenzlösung bleiben privat.')
   if (settings.repo !== null) throw Error('Nur Vorlagen mit eingebettetem Startcode können geteilt werden.')
   const { name, task, source, checks, ram_kib, renderer } = settings
@@ -262,14 +271,20 @@ let libraryFilters = { query: '', category: '', difficulty: '', selected: [] }
 async function openLibrary() {
   if (libraryPage.backToPage()) return
   try {
-    const { saved, builtins, enabled } = await api('live/library', {})
+    const data = await api('live/library', {})
+    const { saved, builtins, enabled, metal = [] } = data
     showModal('Benchmark-Bibliothek', $('#libraryForm'))
+    $('#classicMetal').onclick = () => openMetal(data)
     const shareButton = templateSharing(enabled)
     const cards = $('#cards'),
       search = $('#search'),
       filter = $('#category'),
       difficulty = $('#difficulty')
-    const entries = [...saved.map((settings) => ({ settings, category: 'Eigene Vorlagen' })), ...builtins]
+    const entries = [
+      ...saved.map((settings) => ({ settings, category: 'Eigene Vorlagen' })),
+      ...builtins,
+      ...metal,
+    ]
     for (const category of new Set(entries.map((t) => t.category)))
       filter.add(new Option(category, category))
     for (let i = 1; i <= 5; i++) difficulty.add(new Option('Schwierigkeit ' + i + ' / 5', String(i)))
@@ -341,13 +356,17 @@ async function openLibrary() {
           source.rel = 'noopener noreferrer'
           source.textContent = topic + ' ↗'
           source.title = 'Quelle von The Morpheus Tutorials'
-        } else source.textContent = topic ?? 'Lokal gespeichert'
+        } else
+          source.textContent = metalTask(settings)
+            ? 'Mac mit Apple Silicon'
+            : (topic ?? 'Lokal gespeichert')
         const button = document.createElement('button')
         button.textContent = 'Übernehmen'
         button.setAttribute('aria-label', settings.name + ' übernehmen')
-        button.onclick = () => setupPair([], settings, enabled)
+        button.onclick = () =>
+          metalTask(settings) ? openMetal(data, settings.ram_kib) : setupPair([], settings, enabled)
         foot.append(source, button)
-        if (!settings.program) foot.append(shareButton(settings))
+        if (!settings.program && !metalTask(settings)) foot.append(shareButton(settings))
         const tags = document.createElement('div')
         tags.className = 'measureTags'
         for (const key of measurementsFor(settings)) {
@@ -638,18 +657,22 @@ const libraryPage = (() => {
     const s = entry.settings,
       native = s.renderer === 'ram-native-v1'
     const status = entry.category === 'Agenten' ? 'Simulation' : 'Ausführbar'
-    const environment = s.program
-      ? 'Linux · Standard-Ein-/Ausgabe'
-      : native
-        ? 'Nativ'
-        : s.ram_kib
-          ? 'JavaScript-Demo'
-          : 'Node.js'
-    const languages = s.program
-      ? s.program.languages.map((k) => ({ python: 'Python', c: 'C', cpp: 'C++', js: 'JavaScript' })[k])
-      : native
-        ? ['C', 'C++', 'Assembler']
-        : ['JavaScript']
+    const environment = metalTask(s)
+      ? 'Mac-GPU · Metal'
+      : s.program
+        ? 'Linux · Standard-Ein-/Ausgabe'
+        : native
+          ? 'Nativ'
+          : s.ram_kib
+            ? 'JavaScript-Demo'
+            : 'Node.js'
+    const languages = metalTask(s)
+      ? ['Lichtspur']
+      : s.program
+        ? s.program.languages.map((k) => ({ python: 'Python', c: 'C', cpp: 'C++', js: 'JavaScript' })[k])
+        : native
+          ? ['C', 'C++', 'Assembler']
+          : ['JavaScript']
     const origin = !entry.id ? 'Eigene Vorlagen' : entry.url ? 'Lokale Adaption' : 'Mitgeliefert'
     const tests = JSON.parse(s.checks)
     const points = s.program ? tests.reduce((n, t) => n + t.weight, 0) : 0
@@ -665,7 +688,7 @@ const libraryPage = (() => {
         '. Alle Tests müssen bestehen.' +
         (measurementsFor(s).includes('binary') ? ' Programmgröße nur bei Lösungen in C oder C++.' : '')
       : s.ram_kib
-        ? (native ? 'Objektdatei' : 'Quelltext') +
+        ? (native ? 'Objektdatei' : metalTask(s) ? 'Formeln' : 'Quelltext') +
           ' bis ' +
           s.ram_kib +
           ' KiB, Bild- und Tonänderung in jeder Sekunde.'
@@ -684,10 +707,11 @@ const libraryPage = (() => {
     ])
     return { ...entry, name: s.name, status, environment, languages, origin, tests, pass, signature }
   }
-  function catalog({ saved, builtins }) {
+  function catalog({ saved, builtins, metal = [] }) {
     return [
       ...saved.map((settings) => taskRow({ settings, category: 'Eigene Vorlagen' })),
       ...builtins.map(taskRow),
+      ...metal.map(taskRow),
       ...research,
     ]
   }
@@ -714,6 +738,7 @@ const libraryPage = (() => {
     return (
       !!row.settings &&
       !row.settings.program &&
+      !metalTask(row.settings) &&
       selection.size < 64 &&
       ![...selection].some((other) => other.signature === row.signature)
     )
@@ -748,7 +773,7 @@ const libraryPage = (() => {
     return row.hash ? 'SHA-256 ' + row.hash.slice(0, 12) : 'Revision unbekannt'
   }
   async function identify(row) {
-    if (!row.settings || !globalThis.crypto?.subtle) return
+    if (!row.settings || metalTask(row.settings) || !globalThis.crypto?.subtle) return
     const bytes = new TextEncoder().encode(
       JSON.stringify(row.settings.program ? row.settings : portableTask(row.settings))
     )
@@ -923,11 +948,13 @@ const libraryPage = (() => {
     file.hidden = true
     file.accept = '.json,application/json'
     const reload = button('Neu laden', () => update(), 'libLink')
+    const metalButton = button('Lichtspur · Mac-GPU', () => openMetal(library))
     const upload = button('Vorlage importieren', () => file.click())
     head.append(
       intro,
       reload,
       file,
+      metalButton,
       upload,
       button('Community', () => window.PLShell.go('community'))
     )
@@ -1028,6 +1055,7 @@ const libraryPage = (() => {
     let rows = [],
       visible = [],
       enabled = false,
+      library,
       lastData
     const boxes = new Map()
     search.oninput = draw
@@ -1112,7 +1140,8 @@ const libraryPage = (() => {
     }
     function card(row) {
       const article = el('article', 'libRow')
-      if (row.settings) {
+      const metal = metalTask(row.settings)
+      if (row.settings && !metal) {
         const check = el('input')
         check.type = 'checkbox'
         check.setAttribute('aria-label', row.name + ' auswählen')
@@ -1127,7 +1156,7 @@ const libraryPage = (() => {
         article.append(target)
       }
       const info = el('div', 'libInfo')
-      const open = () => preview(drawer, row, edit)
+      const open = () => (metal ? openMetal(library, row.settings.ram_kib) : preview(drawer, row, edit))
       const title = el('h2')
       title.append(button(row.name, open, 'libName'))
       const line = el('div', 'libLine')
@@ -1136,7 +1165,12 @@ const libraryPage = (() => {
       if (row.settings && row.summary) info.append(el('p', '', row.summary))
       info.append(el('p', row.settings ? 'libHint' : '', row.pass || row.summary))
       const actions = el('div', 'libLine libActions')
-      if (row.settings) {
+      if (metal) {
+        info.append(
+          el('p', 'libHint', 'Mac mit Apple Silicon · Metal · ' + libraryTime(row.settings.wall_s))
+        )
+        actions.append(button('Solo oder Vergleich', open))
+      } else if (row.settings) {
         const terms = [
           row.category,
           row.environment,
@@ -1227,9 +1261,10 @@ const libraryPage = (() => {
         await Promise.all(catalogRows.map(identify))
         if (!root.isConnected) return
         lastData = snapshot
+        library = data
         enabled = data.enabled
         liveNote.textContent = enabled
-          ? 'Für lokale Prüfungen brauchst du Docker und ein Modell. Die Einrichtung prüft die Voraussetzungen.'
+          ? 'Lichtspur läuft mit Metal auf der Mac-GPU. Für die anderen Aufgaben brauchst du Docker.'
           : 'Entwürfe sind möglich. Für Live-Läufe Paarlauf mit „python3 -m paarlauf ui --library“ starten.'
         help.hidden = false
         rows = catalogRows

@@ -172,12 +172,15 @@
       for (const [k, title] of [
         ['bytes', 'Größe'],
         ['limit', 'Limit'],
+        ['buffer_bytes', 'Metal-Puffer'],
         ['peak_rss_kib', 'Spitzenspeicher'],
       ]) {
         if (e.ram[k] != null) metric(title, num(e.ram[k]) + (k === 'peak_rss_kib' ? ' KiB' : ' B'))
       }
+      if (e.ram.device) metric('GPU', e.ram.device)
+      if (e.ram.gpu_ns != null) metric('GPU-Zeit · Median', num(e.ram.gpu_ns / 1e6, 2) + ' ms')
     }
-    if (e?.model_conflict) add(diag, 'p', 'Modellwechsel erkannt. Der Vergleich ist eingeschränkt.')
+    if (e?.model_conflict) add(diag, 'p', 'Die gemeldete Modell-ID weicht vom gewählten Modell ab.')
     const q = row.quality
     if (q) {
       const review = add(parent, 'details')
@@ -209,13 +212,14 @@
   }
   function render(host, item, round, variantId, otherId) {
     const { report } = item
-    const ids = [
-      report.baseline_id,
-      otherId ??
-        (variantId === report.baseline_id
-          ? report.variants.find((v) => v.id !== variantId)?.id
-          : variantId),
-    ]
+    const ids = [report.baseline_id]
+    if (report.variants.length > 1)
+      ids.push(
+        otherId ??
+          (variantId === report.baseline_id
+            ? report.variants.find((v) => v.id !== variantId)?.id
+            : variantId)
+      )
     const scope = JSON.stringify([item.source, item.studyIndex, report.report_id, round, ids])
     if (!choices.has(scope)) {
       if (choices.size >= 100) choices.delete(choices.keys().next().value)
@@ -295,7 +299,7 @@
         : ({ failed: '!', timeout: '◷', cancelled: '⊘', completed: row.accepted ? '✓' : '×' }[row.status] ??
           '…')
       add(title, 'h2', variant + ' · ' + symbol + ' ' + (row ? statusName(row) : 'Kein Versuch'))
-      if (variantId === variant) add(title, 'span', 'Ausgewählt', 'badge')
+      if (sides.length > 1 && variantId === variant) add(title, 'span', 'Ausgewählt', 'badge')
       const model = report.variants.find((v) => v.id === variant)?.model
       if (model && model !== 'Demo') {
         const line = add(card, 'div', null, 'plLine')
@@ -371,7 +375,7 @@
       action(controls, 'Code-Diff öffnen', () => open(groups, 'diff', 'source'), 'primary')
     }
     if (active.names.length) action(controls, 'Code-Explorer', () => open(groups, null, 'source'))
-    if (sides.every((s) => s.patch))
+    if (sides.length === 2 && sides.every((s) => s.patch))
       action(controls, 'Patches vergleichen', (e) => patches(e.currentTarget, sides), 'primary')
     const clips = sides.filter((s) => s.capture)
     if (clips.length) {

@@ -51,6 +51,8 @@ TOOLS = {
     "setup": setup,
 }
 ASSETS = {
+    "/metal.js": ("metal.js", "text/javascript"),
+    "/metal.css": ("metal.css", "text/css"),
     "/community.js": ("community.js", "text/javascript"),
     "/community.css": ("community.css", "text/css"),
     "/hardware.js": ("hardware.js", "text/javascript"),

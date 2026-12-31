@@ -25,8 +25,7 @@ function programDefaults(goal) {
   return [base, { ...base, ...(change[goal] ?? { cli: 'codex', model: 'gpt-6-sol' }) }]
 }
 
-function programContender(side, saved) {
-  const row = $('#program' + side)
+function programContender(side, saved, row = $('#program' + side)) {
   row.innerHTML =
     '<legend>Variante ' +
     side +

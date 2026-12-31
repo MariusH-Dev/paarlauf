@@ -194,3 +194,13 @@ test('abort requires confirmation, ignores repeated clicks and waits for the sto
   await context.changeRun('cancel', job.id)
   assert.deepEqual(calls, ['live', 'live/cancel', 'live'])
 })
+
+test('Metal preparation and rendering supersede the model phase even without a deadline', () => {
+  const events = [{ source: 'Metal', message: 'Apple-GPU prüfen' }]
+  assert.equal(phase({ ...job, events }), 'Metal prüfen')
+  events.push({ source: 'PL', message: 'A1 · codex · fixture · ohne Zeitlimit' })
+  assert.equal(phase({ ...job, events }), 'Start')
+  events.push({ source: 'PL', message: 'Lösung anfordern' })
+  events.push({ source: 'Metal', message: 'Formeln prüfen und dreimal auf der GPU rendern' })
+  assert.equal(phase({ ...job, events }), 'GPU-Rendering')
+})

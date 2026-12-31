@@ -69,6 +69,7 @@
     // The provider stream is diagnostic only. Phase changes come from runner events.
     for (let i = (job.events?.length ?? 0) - 1; i >= 0; i--) {
       const { source, message } = job.events[i]
+      if (source === 'Metal') return message.endsWith('rendern') ? 'GPU-Rendering' : 'Metal prüfen'
       if (!['Docker', 'PL'].includes(source)) continue
       if (message === 'Lösung anfordern') return 'Lösung'
       if (message === 'Test-Review anfordern' || message.endsWith(' · Unabhängiges Review'))

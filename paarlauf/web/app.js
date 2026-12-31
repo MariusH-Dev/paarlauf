@@ -70,7 +70,9 @@ function liveFactor(report) {
   if (report.factor !== 'model') return report.factor
   return report.variants.every((v) => v.model === report.variants[0].model) ? 'effort' : 'model'
 }
-const ramDemo = (report) => ['ram-av-v1', 'ram-native-v1'].includes(report?.suite)
+const metalDemo = (report) => report?.suite === 'ram-metal-v1'
+const soloRun = (report) => report?.factor === 'solo'
+const ramDemo = (report) => metalDemo(report) || ['ram-av-v1', 'ram-native-v1'].includes(report?.suite)
 const replay = (report) => report?.suite === 'agent-replay-v1'
 const crossAgent = (report) =>
   replay(report) ||
@@ -137,6 +139,7 @@ function showModal(title, content) {
 }
 $('#close').onclick = () => $('#modal').close()
 $('#help').onclick = () => {
+  if (metalDemo(current?.report)) return showModal('Wie wird gemessen?', metalGuide)
   showModal('Wie wird gemessen?', $('#guide'))
   $('#demoGuide').hidden = current?.source !== 'demo'
   $('#ramGuide').hidden = !ramDemo(current?.report)
@@ -168,7 +171,7 @@ function choose(item) {
   window.PLShell?.save()
   current = item
   page = 'compare'
-  selected = 1
+  selected = soloRun(item.report) ? 0 : 1
   metric = crossAgent(item.report) ? 'elapsed_s' : 'cost_usd'
   list()
   if (window.PLShell) return PLShell.picked()
@@ -193,6 +196,9 @@ function variants() {
     ...r.variants.filter((v) => v.id !== r.baseline_id),
   ]
 }
+function visibleVariants(vs = variants()) {
+  return vs.length === 1 ? vs : [vs[0], vs[selected]]
+}
 function label(v) {
   if (isLive(current.report)) {
     if (replay(current.report))
@@ -203,7 +209,7 @@ function label(v) {
         v.workflow.startsWith('review') ? 'Mit Review' : 'Direkt',
       ].join(' · ')
     const axis = liveFactor(current.report)
-    if (axis === 'bundle')
+    if (axis === 'bundle' || axis === 'solo')
       return [
         providerName(providerId(v)),
         modelName(v.model),
@@ -225,6 +231,7 @@ function render() {
 }
 function renderStudy() {
   const { report: r, legacy: l, plan } = current
+  const solo = soloRun(r)
   $('#save').disabled = false
   const demo = r?.origin === 'synthetic'
   $('#origin').textContent = l
@@ -248,7 +255,7 @@ function renderStudy() {
             ? 'Vorlage · ' + r.base.slice(7, 15)
             : r.base.slice(0, 10)
           : r.base,
-        r.variants[0].planned + ' × ' + r.variants.length + ' Durchläufe',
+        solo ? 'Solo · 1 Durchlauf' : r.variants[0].planned + ' × ' + r.variants.length + ' Durchläufe',
         r.complete ? 'Abgeschlossen' : 'Offen',
       ]
   $('#metadata').innerHTML = meta
@@ -261,6 +268,8 @@ function renderStudy() {
     )
     .join('')
   for (const el of $$('nav [data-page]')) {
+    if (!window.PLShell && el.dataset.page === 'compare')
+      el.lastChild.textContent = solo ? 'Ergebnis' : 'Vergleich'
     el.hidden = el.dataset.page !== 'compare' && !plan
     el.classList.toggle('active', page === el.dataset.page)
     if (page === el.dataset.page) el.setAttribute('aria-current', 'page')
@@ -282,7 +291,7 @@ function renderStudy() {
   if (page === 'plan') return planView(plan)
   if (page === 'attempts') return attempts()
   const vs = variants(),
-    pair = [vs[0], vs[selected]]
+    pair = visibleVariants(vs)
   const selector =
     vs.length > 2
       ? '<label class="choose">Vergleich mit <select id="candidate">' +
@@ -303,7 +312,7 @@ function renderStudy() {
       : ''
   $('#view').innerHTML =
     selector +
-    (live ? liveNote() : '') +
+    (solo ? soloSummary(pair[0]) : live ? liveNote() : '') +
     (r.suite === 'stdio-program-v1' ? programResults(current.attempts) : '') +
     (current.artifacts ? artifactPanel(pair) : '') +
     (live ? qualityPanel(pair) : '') +
@@ -312,13 +321,12 @@ function renderStudy() {
     (!plan
       ? '<aside>Dieser Bericht enthält nur Summen und Kennzahlen. Öffne Plan und Versuche gemeinsam, um einzelne Durchläufe zu prüfen.</aside>'
       : '') +
-    (!r.complete
+    (!solo && !r.complete
       ? '<aside>Die Studie ist noch offen. Die Erfolgsquote bezieht sich auf alle geplanten Durchläufe. Differenzen erscheinen nach Abschluss.</aside>'
       : '') +
-    '<div class="grid">' +
-    success(pair) +
-    '<section id="chart"></section></div>' +
-    comparison(pair)
+    (solo
+      ? ''
+      : '<div class="grid">' + success(pair) + '<section id="chart"></section></div>' + comparison(pair))
   if ($('#candidate'))
     $('#candidate').onchange = (e) => {
       selected = Number(e.target.value)
@@ -340,7 +348,7 @@ function renderStudy() {
         },
         'paarlauf-code-review.json'
       )
-  drawChart(pair)
+  if (!solo) drawChart(pair)
   if (ramDemo(r)) ramPanel(pair)
 }
 function qualityPanel(pair) {
@@ -480,9 +488,10 @@ function artifactPanel(pair) {
       '</div></div>'
     )
   })
-  const diff = pair.every((v) => current.sourceSlots?.includes(v.id + '1'))
-    ? '<button id="openDiff">' + icon('diff') + 'Code-Diff</button>'
-    : ''
+  const diff =
+    pair.length === 2 && pair.every((v) => current.sourceSlots?.includes(v.id + '1'))
+      ? '<button id="openDiff">' + icon('diff') + 'Code-Diff</button>'
+      : ''
   return (
     '<section id="artifacts"><div class="row"><h2>Artefakte</h2><span class="spacer"></span>' +
     diff +
@@ -513,14 +522,46 @@ function passedTests(row) {
   if (ram?.failure)
     return {
       language: 'Sprachangabe fehlt oder ist ungültig',
+      formula:
+        'Ungültige Formel' + (Number.isInteger(ram.error_line) ? ' · Zeile ' + num(ram.error_line) : ''),
       oversize: 'Größenlimit überschritten',
       build: 'Build fehlgeschlagen',
-      runtime: 'Programmfehler',
+      runtime: ram.language === 'metal' ? 'GPU-Rendering fehlgeschlagen' : 'Programmfehler',
     }[ram.failure]
   if (ram && ram.bytes > ram.limit) return 'Größenlimit überschritten'
   if (!row.evaluation || row.status !== 'completed' || row.defects == null) return '–'
   const count = row.evaluation.checks
   return count - row.defects + '/' + count
+}
+function soloSummary(v) {
+  const row = current.attempts?.find((r) => r.slot_id === v.id + '1')
+  const tests = row ? passedTests(row) : '–'
+  const status = row ? statusName(row) : current.report.complete ? points(v) : 'Offen'
+  return (
+    '<aside class="simulation">' +
+    icon('info') +
+    '<div><strong>' +
+    esc(label(v)) +
+    '</strong>' +
+    (tests.includes('/')
+      ? esc(tests) + ' Prüfungen bestanden'
+      : esc(status) + (tests === '–' ? '' : ' · ' + esc(tests))) +
+    (modelConflict() ? '<br>Die gemeldete Modell-ID weicht vom gewählten Modell ab.' : '') +
+    '</div></aside>' +
+    table(
+      'Aufwand',
+      ['Arbeitszeit', 'Tokens', 'Arbeitskosten', 'Prüfzeit', 'Prüfkosten'],
+      [
+        [
+          seconds(v.work_s),
+          num(row?.tokens),
+          money(v.work_usd),
+          seconds(row?.evaluation?.judge_s),
+          money(v.judge_usd),
+        ],
+      ]
+    )
+  )
 }
 function liveNote() {
   const rows = current.attempts ?? []
@@ -866,7 +907,7 @@ function attempts() {
   const steps = { implement: 'Lösung', review: 'Test', reproduce: 'Prüflauf', repair: 'Korrektur' }
   const headers = [
     'Pos.',
-    'Paar',
+    soloRun(current.report) ? 'Runde' : 'Paar',
     'Variante',
     'ID',
     'Versuch',
@@ -918,22 +959,24 @@ function attempts() {
   $('#view').innerHTML =
     table('Alle Durchläufe', headers, rows) +
     programResults(current.attempts) +
-    (live ? PLHardware.evidence(current.attempts) : '')
+    (live ? PLHardware.evidence(current.attempts, current.report) : '')
 }
 function planView(p) {
   const b = p.budget,
     c = p.conditions
-  const factor = crossAgent(p)
-    ? pairName(p)
-    : isLive(p)
-      ? (liveTitles[liveFactor(p)] ?? p.factor)
-      : p.factor
+  const factor = soloRun(p)
+    ? 'Solo'
+    : crossAgent(p)
+      ? pairName(p)
+      : isLive(p)
+        ? (liveTitles[liveFactor(p)] ?? p.factor)
+        : p.factor
   $('#view').innerHTML =
     table(
-      'Varianten',
+      soloRun(p) ? 'Modell' : 'Varianten',
       ['ID', 'Workflow', 'Modell', 'Konfiguration', 'CLI'],
       p.variants.map((v) => [
-        v.id + (v.id === p.baseline_id ? ' · Basis' : ''),
+        v.id + (!soloRun(p) && v.id === p.baseline_id ? ' · Basis' : ''),
         v.workflow,
         v.model,
         v.config,
@@ -1185,7 +1228,7 @@ async function refresh() {
     } else {
       if (same) {
         current = same
-        if (selected >= same.report.variants.length) selected = 1
+        if (selected >= same.report.variants.length) selected = soloRun(same.report) ? 0 : 1
       }
       list()
       if (same && !unchanged) render()

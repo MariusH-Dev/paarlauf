@@ -3,27 +3,45 @@
 // Only decode the fixed-size capture. The player never executes submitted code.
 const videoBytes = 128 * 72 * 3 * 900,
   audioSamples = 720000
+const metalGuide =
+  '<h3>Lichtspur · Apple Metal</h3>' +
+  '<p>Das Modell beschreibt Bild und Ton mit Formeln. Das Größenlimit zählt alle UTF-8-Bytes des Quelltexts einschließlich Leerzeichen und Kommentaren. Paarlauf prüft die Formeln und übersetzt sie in einen Metal-Shader.</p>' +
+  '<p>Die Mac-GPU berechnet dreimal je 60 Sekunden Bild und Ton. 4 × 4 Abtastpunkte pro Pixel ergeben 900 Bilder mit 128 × 72 Pixeln bei 15 Bildern/s. Die Tonspur hat 12.000 Abtastwerte pro Sekunde.</p>' +
+  '<p>Die Renderzeit reicht vom Start des Durchlaufs bis zur fertigen Aufnahme. Die GPU-Zeit summiert die Ausführungszeiten der Metal-Befehle. Beide Werte sind Mediane aus drei Durchläufen. Der Shader-Build wird separat gemessen.</p>' +
+  '<p>Paarlauf prüft die letzte Aufnahme. In jeder Sekunde muss sich das Bild ändern und die Spannweite des 16-Bit-Tonsignals mindestens 256 betragen. Wie gut Bild und Ton zusammenpassen, beurteilst du beim Abspielen.</p>'
 function ramPanel(pair) {
   const panel = $('#ramPanel')
   const rows = pair.map((v) => current.attempts?.find((r) => r.slot_id === v.id + '1'))
   const native = current.report.suite === 'ram-native-v1'
+  const metal = metalDemo(current.report)
   const clips = [],
     measurements = [],
     resources = []
   const ms = (ns) => (ns == null ? '–' : num(ns / 1e6, 2) + ' ms')
   const result = (b) => (b == null ? 'ungeprüft' : b ? 'ja' : 'nein')
   panel.innerHTML =
-    '<div class="row"><h2>Bild und Musik · 60 s</h2><span class="spacer"></span><button id="watch" class="primary" hidden>Aufnahmen vergleichen</button></div>' +
+    '<div class="row"><h2>' +
+    (metal ? 'Lichtspur · Apple Metal' : 'Bild und Musik') +
+    ' · 60 s</h2><span class="spacer"></span><button id="watch" class="primary" hidden></button></div>' +
     '<p class="small">' +
-    (native
-      ? 'Eine CPU · 900 Bilder mit Ton · Median aus drei Läufen inkl. Programmstart und Ausgabe'
-      : 'JavaScript im RAM') +
+    (metal
+      ? 'Mac-GPU · 16 Abtastpunkte pro Pixel · Renderzeit als Median aus drei Durchläufen'
+      : native
+        ? 'Eine CPU · 900 Bilder mit Ton · Median aus drei Läufen inkl. Programmstart und Ausgabe'
+        : 'JavaScript im RAM') +
     ' · 128 × 72 Pixel · 15 Bilder/s · 12 kHz Mono. Die Prüfung misst technische Signale. Dramaturgie und Synchronität bewertest du selbst.</p>'
   for (const [i, row] of rows.entries()) {
     const data = row?.evaluation?.ram
     if (!data) continue
-    if (native) {
-      if (data.binary_bytes != null)
+    if (native || metal) {
+      if (metal)
+        resources.push([
+          pair[i].id,
+          data.device ?? '–',
+          ms(data.gpu_ns),
+          data.buffer_bytes == null ? '–' : num(data.buffer_bytes) + ' B',
+        ])
+      else if (data.binary_bytes != null)
         resources.push([
           pair[i].id,
           num(data.binary_bytes) + ' B',
@@ -32,7 +50,7 @@ function ramPanel(pair) {
         ])
       measurements.push([
         pair[i].id,
-        techNames[data.language] ?? '–',
+        metal ? 'Metal' : (techNames[data.language] ?? '–'),
         num(data.bytes) + ' / ' + num(data.limit) + ' B',
         ms(data.build_ns),
         ms(data.render_ns),
@@ -57,19 +75,25 @@ function ramPanel(pair) {
         seconds(data.seconds)
       panel.append(line)
     }
-    if (data.capture && current.source === 'live')
-      clips.push({ slot: row.slot_id, id: pair[i].id, name: label(pair[i]) })
+    if (data.capture) {
+      const clip = { slot: row.slot_id, id: pair[i].id, name: label(pair[i]) }
+      if (current.source === 'live') clips.push(clip)
+      else {
+        const side = window.PLEvidence?.selectAttempt(current, 1, pair[i].id)
+        if (side?.capture) clips.push({ ...clip, evidence: { ...side.request, name: 'capture.bin' } })
+      }
+    }
   }
   if (measurements.length)
     panel.insertAdjacentHTML(
       'beforeend',
       table(
-        'Native Leistung',
+        metal ? 'Renderleistung' : 'Native Leistung',
         [
           'Variante',
-          'Sprache',
-          'Objektdatei',
-          'Bauzeit',
+          metal ? 'Renderer' : 'Sprache',
+          metal ? 'Quelltext / Limit' : 'Objektdatei',
+          metal ? 'Shader-Build' : 'Bauzeit',
           'Renderzeit',
           'Min. – Max.',
           'Durchsatz',
@@ -84,10 +108,14 @@ function ramPanel(pair) {
       'beforeend',
       table(
         'Ressourcenverbrauch',
-        ['Variante', 'Binary inkl. Aufnahmeprogramm', 'CPU-Zeit · Median', 'Speicherspitze · RSS'],
+        metal
+          ? ['Variante', 'GPU', 'GPU-Zeit · Median', 'Metal-Puffer']
+          : ['Variante', 'Binary inkl. Aufnahmeprogramm', 'CPU-Zeit · Median', 'Speicherspitze · RSS'],
         resources
       ) +
-        '<p class="small">Das Größenlimit gilt für die Objektdatei. CPU-Zeit und maximaler residenter Speicher beziehen sich auf das fertige Programm in drei Durchläufen.</p>'
+        (metal
+          ? '<p class="small">Die Renderzeit enthält auch die Übergabe an die GPU und das Warten auf die fertige Aufnahme. Die GPU-Zeit misst nur die Ausführung auf der GPU. Die Puffergröße erfasst ausschließlich den für Bild und Ton reservierten Metal-Speicher.</p>'
+          : '<p class="small">Das Größenlimit gilt für die Objektdatei. CPU-Zeit und maximaler residenter Speicher beziehen sich auf das fertige Programm in drei Durchläufen.</p>')
     )
   if (clips.length) {
     const button = $('#watch')

@@ -234,6 +234,8 @@
       grade: graded === planned ? sum(grades) / planned : null,
       graded,
       renderNs: ram('render_ns'),
+      gpuNs: ram('gpu_ns'),
+      bufferBytes: ram('buffer_bytes'),
       binaryBytes: ram('binary_bytes'),
       peakKiB: ram('peak_rss_kib'),
       cpuUs: ram('cpu_us'),
@@ -398,6 +400,7 @@
     )
     const incompatible = !!item.attempts?.some((a) => a.evaluation?.model_conflict)
     const comparable =
+      rows.length > 1 &&
       !!plan &&
       report.origin === 'local' &&
       report.complete &&
@@ -789,16 +792,22 @@
       '</details>'
     if (rows.some((v) => v.renderNs != null)) {
       const unit = (n, u) => (n == null ? '–' : num(n) + ' ' + u)
+      const ms = (ns) => (ns == null ? '–' : num(ns / 1e6, 2) + ' ms')
+      const metal = rows.some((v) => v.gpuNs != null)
       out +=
-        '<details><summary>Native Leistung · Mediane</summary>' +
+        '<details><summary>' +
+        (metal ? 'Metal' : 'Native Leistung') +
+        ' · Mediane</summary>' +
         table(
-          ['Variante', 'Renderzeit', 'CPU-Zeit', 'Binary', 'Spitzen-RSS'],
+          metal
+            ? ['Variante', 'Renderzeit', 'GPU-Zeit', 'Metal-Puffer']
+            : ['Variante', 'Renderzeit', 'CPU-Zeit', 'Binary', 'Spitzen-RSS'],
           rows.map((v) => [
             badge(v.id),
-            v.renderNs == null ? '–' : num(v.renderNs / 1e6, 2) + ' ms',
-            unit(v.cpuUs, 'µs'),
-            unit(v.binaryBytes, 'B'),
-            unit(v.peakKiB, 'KiB'),
+            ms(v.renderNs),
+            ...(metal
+              ? [ms(v.gpuNs), unit(v.bufferBytes, 'B')]
+              : [unit(v.cpuUs, 'µs'), unit(v.binaryBytes, 'B'), unit(v.peakKiB, 'KiB')]),
           ])
         ) +
         '</details>'
@@ -872,7 +881,7 @@
 
   function historyOptions(series, studies) {
     const used = new Set(series.flatMap((s) => s.queue.map((j) => j.id)))
-    const singles = studies.filter((s) => !used.has(s.report.study_id))
+    const singles = studies.filter((s) => !soloRun(s.report) && !used.has(s.report.study_id))
     return [
       { label: 'Serien', entries: series },
       { label: 'Einzelstudien', entries: singles.filter((i) => i.report.origin !== 'synthetic') },
@@ -889,6 +898,10 @@
       if (!host.isConnected || !$('#modal').open) return
       const index = new Map(studies.filter((i) => i.source === 'live').map((i) => [i.report.study_id, i]))
       const groups = historyOptions(series, studies)
+      if (!groups.some((g) => g.entries.length)) {
+        host.textContent = 'Noch keine Vergleiche. Sololäufe findest du im Ergebnisverlauf.'
+        return
+      }
       host.innerHTML =
         '<div class="row lbActions"><div class="switch" id="lbTabs"></div><span class="spacer"></span>' +
         '<button class="plain" id="lbReload">Aktualisieren</button><button id="lbExport">' +

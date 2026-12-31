@@ -130,7 +130,7 @@
       '<button id="plDemo">Beispiel ansehen</button>' +
       dest('setup', 'Modelle einrichten') +
       dest('replay', 'Eigenes Repo vergleichen') +
-      '<small>Beispiel offline · Eigene Läufe benötigen einen Anbieter und Docker.</small></div></div>' +
+      '<small>Beispiel offline · Lichtspur läuft auf einem Mac mit Apple Silicon. Für Code-Aufgaben brauchst du Docker.</small></div></div>' +
       '<div id="plPages"></div><div id="toolPanels"></div>'
   )
   pane.prepend($('#error'))
@@ -179,6 +179,10 @@
     '<div><h2>Aus einem Repository</h2><p>Einen Git-Stand auswählen und isoliert in Docker testen.</p>' +
     dest('replay', icon('folder') + 'Repository vergleichen') +
     '</div>' +
+    '<div><h2>Bild &amp; Musik</h2><p>Eine Minute Animation mit Musik auf der Mac-GPU rendern. Solo mit einem Modell oder im Vergleich.</p>' +
+    '<button id="plMetal">' +
+    icon('play') +
+    'Lichtspur · Metal</button></div>' +
     '<div><h2>Ohne Modellaufruf</h2><p>Eigene Messwerte eintragen oder den Ablauf mit Beispieldaten ausprobieren.</p></div></div></section>' +
     '<div class="plLine">' +
     dest('setup', 'Einrichtung prüfen') +
@@ -199,6 +203,7 @@
         error('#error', e.message)
       }
     }
+  $('#plMetal').onclick = () => openMetal()
   $('#library').hidden = true
   let goal = 0
   for (const [i, el] of $$('.plGoals button').entries())
@@ -321,7 +326,9 @@
       routes.has(s.route) &&
       [0, 1].includes(s.side) &&
       Number.isSafeInteger(s.selected) &&
-      s.selected >= 1 &&
+      (soloRun(found.report)
+        ? s.selected === 0 && s.side === 0 && s.route !== 'rounds'
+        : s.selected >= 1) &&
       (!['pair', 'draft'].includes(s.route) ||
         (pages[s.route].childElementCount && pages[s.route].dataset.draftId === s.draftId)) &&
       (found.legacy || found.report.variants[s.selected]) &&
@@ -589,7 +596,7 @@
     cancelled: ['⊘', 'Abgebrochen'],
     failed: ['!', 'Ausführungsfehler'],
   }
-  const pair = () => [variants()[0], variants()[selected]]
+  const pair = () => visibleVariants()
   const letters = () => ['A', 'ABCDEFGH'[selected]]
   const rounds = () =>
     pairedRounds(
@@ -606,17 +613,23 @@
     const opts = rounds()
     if (!opts.some((e) => e.round === round)) round = opts[0].round
     const host = pages.evidence
+    const solo = soloRun(current.report)
     host.innerHTML =
       '<div class="plLine evPath">' +
       dest('results', 'Übersicht', 'plain') +
-      dest('rounds', 'Runden', 'plain') +
+      (solo ? '' : dest('rounds', 'Runden', 'plain')) +
       '<strong>' +
       esc(entryName(current)) +
       '</strong></div><div id="plEvidenceContext"></div>' +
-      '<div class="plLine evTools"><label>Runde <select id="plRound"></select></label>' +
-      '<label>Variante <select id="plSide"></select></label><button id="plArena">' +
-      icon('diff') +
-      'Blind Arena</button></div><div id="plEvidence"></div>'
+      (solo
+        ? ''
+        : '<div class="plLine evTools"><label>Runde <select id="plRound"></select></label>' +
+          '<label>Variante <select id="plSide"></select></label><button id="plArena">' +
+          icon('diff') +
+          'Blind Arena</button></div>') +
+      '<div id="plEvidence"></div>'
+    seriesContext()
+    if (solo) return window.PLEvidence.render($('#plEvidence'), current, round, pair()[0].id)
     $('#plRound').replaceChildren(
       ...opts.map((e) => new Option(e.round, e.round, false, e.round === round))
     )
@@ -634,7 +647,6 @@
       evidence()
     }
     $('#plArena').onclick = () => $('#arena').click()
-    seriesContext()
     function evidence() {
       const next = document.createElement('div')
       next.id = 'plEvidence'
@@ -868,13 +880,17 @@
     )
   }
   function rendered() {
+    const solo = soloRun(current.report)
     seriesContext()
     if (files.includes(current)) $('#origin').textContent = 'Datei · ' + $('#origin').textContent
     else if (current.report?.origin === 'local')
       $('#origin').textContent = 'Lokal · ' + $('#origin').textContent
     for (const button of tabs.querySelectorAll('[data-page]'))
       button.onclick = () => go(button.dataset.page === 'compare' ? 'results' : button.dataset.page)
-    for (const el of tabs.querySelectorAll('[data-to]')) el.hidden = !current.plan
+    for (const el of tabs.querySelectorAll('[data-to]')) {
+      el.hidden = !current.plan || (solo && el.dataset.to === 'rounds')
+      if (el.dataset.to === 'evidence') el.textContent = solo ? 'Artefakte' : 'Code-Diff'
+    }
     for (const el of tabs.querySelectorAll('button:not(#help)')) {
       const active = (el.dataset.to ?? el.dataset.page) === (route === 'results' ? 'compare' : route)
       el.classList.toggle('active', active)
@@ -894,7 +910,7 @@
     if (current.report.variants.length > 2 || isLive(current.report)) {
       const info = document.createElement('details')
       info.innerHTML =
-        '<summary>Modelle und Varianten</summary>' +
+        (solo ? '<summary>Modell</summary>' : '<summary>Modelle und Varianten</summary>') +
         pair()
           .map(
             (v, i) =>
@@ -926,6 +942,7 @@
         render()
       }
     }
+    if (solo) return
     const board = route === 'rounds' ? null : PLStatistics.singleBoard(current)
     $('#plSummary').innerHTML =
       (board ? summary(board) : '') + (current.plan ? '<section id="plMatrix"></section>' : '')

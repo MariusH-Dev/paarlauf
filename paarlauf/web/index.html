@@ -35,9 +35,11 @@
     <link rel="stylesheet" href="/library.css" />
     <link rel="stylesheet" href="/runs.css" />
     <link rel="stylesheet" href="/evidence.css" />
+    <link rel="stylesheet" href="/metal.css" />
     <script src="/runs.js" defer></script>
     <script src="/program.js" defer></script>
     <script src="/live.js" defer></script>
+    <script src="/metal.js" defer></script>
     <script src="/evidence.js" defer></script>
     <script src="/shell.js" defer></script>
   </head>
@@ -162,6 +164,7 @@
           <p>Wähle eine Vorlage und passe Prompt, Code, Tests und Modelle an.</p>
           <span class="spacer"></span>
           <input type="file" id="templateFile" accept=".json,application/json" hidden />
+          <button id="classicMetal">Lichtspur · Mac-GPU</button>
           <button id="importTemplate">Vorlage importieren</button>
         </div>
         <p id="templateError" role="alert" class="conflict" hidden></p>
@@ -217,6 +220,73 @@
           <button id="templateConfirm" class="primary"></button>
         </div>
       </div>
+    </template>
+    <template id="metalForm">
+      <form id="metal">
+        <p id="metalLoading" role="status">Lichtspur wird geladen …</p>
+        <fieldset id="metalSetup" disabled hidden>
+          <p>
+            Das Modell beschreibt eine Minute Animation und Musik mit Formeln. Paarlauf rendert jede gültige
+            Lösung dreimal auf der Mac-GPU und prüft in der letzten Aufnahme pro Sekunde, ob sich Bild und
+            Ton verändern.
+          </p>
+          <fieldset>
+            <label>
+              Modus
+              <select name="mode">
+                <option value="solo">Solo · ein Modell</option>
+                <option value="pair">Vergleich · zwei Varianten</option>
+              </select>
+            </label>
+            <label>Aufgabe und Größenlimit<select name="ram_kib" required></select></label>
+          </fieldset>
+          <p id="metalTask" aria-live="polite"></p>
+          <details>
+            <summary>Formelsprache und Startvorlage ansehen</summary>
+            <pre id="metalSource" tabindex="0"></pre>
+          </details>
+          <fieldset id="metalA" class="metalModel"></fieldset>
+          <fieldset id="metalB" class="metalModel" disabled hidden></fieldset>
+          <fieldset class="metalLimits">
+            <legend>Modellbudget je Variante</legend>
+            <label
+              >Sekunden<input name="wall_s" type="number" min="1" max="300" placeholder="Kein Zeitlimit"
+            /></label>
+            <label>Tokens<input name="tokens" type="number" min="1" placeholder="Kein Tokenlimit" /></label>
+            <label
+              >USD · nur Claude<input
+                name="usd"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Kein USD-Limit"
+            /></label>
+            <small class="wide"
+              >Zum Aufheben eines Limits das Feld leeren. Die Renderzeit zählt separat.</small
+            >
+          </fieldset>
+        </fieldset>
+        <div id="metalApproval" hidden>
+          <h3 id="metalSummary"></h3>
+          <ul id="metalOrder"></ul>
+          <p id="metalBudget"></p>
+          <p id="metalCosts" class="small"></p>
+          <details>
+            <summary>Aufgabe und Startvorlage prüfen</summary>
+            <pre id="metalPrompt" tabindex="0"></pre>
+          </details>
+          <label class="confirm">
+            <input type="checkbox" name="confirm" required disabled />
+            <span id="metalConsent"></span>
+          </label>
+        </div>
+        <p class="small" id="metalPlatform"></p>
+        <p id="metalError" class="conflict" role="alert" hidden></p>
+        <div class="row">
+          <button type="button" class="plain" id="metalBack" hidden>Zurück</button>
+          <button class="primary" type="submit" id="metalNext" disabled>Vorschau</button>
+        </div>
+      </form>
     </template>
     <template id="programForm">
       <div id="programIntro">

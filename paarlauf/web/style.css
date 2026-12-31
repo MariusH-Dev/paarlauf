@@ -1142,6 +1142,9 @@ dialog:has(#player) {
 #artifacts .files > .row {
   flex-wrap: wrap;
 }
+#artifacts .files > .row:only-child {
+  grid-column: 1 / -1;
+}
 #artifacts .fileActions {
   flex-wrap: wrap;
   gap: 6px;

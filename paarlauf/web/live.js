@@ -1020,6 +1020,12 @@ function displayJob(job, launched = true) {
     done: 'Vergleich abgeschlossen. Beide Varianten wurden geprüft.',
     cancelled: 'Lauf abgebrochen. Bereits gestartete Aufrufe können Verbrauch verursacht haben.',
   }
+  if (job.suite === 'ram-metal-v1') {
+    if (!active)
+      info.running = attempts.length ? 'Lichtspur läuft …' : 'Metal und Modellzugang werden geprüft …'
+    info.failed = 'Lichtspur fehlgeschlagen. Prüfe Metal, die Entwicklerwerkzeuge und den Modellzugang.'
+    info.done = job.solo ? 'Solo-Lauf abgeschlossen.' : 'Lichtspur-Vergleich abgeschlossen.'
+  }
   $('#jobInfo').textContent = job.message || info[job.state]
   if (job.analyzer) $('#jobInfo').textContent += ' · ' + analyzerStatus(job.analyzer, busy)
   $('#live').disabled = busy

@@ -58,6 +58,9 @@
 #plEvidence .evSide[aria-current] {
   border-color: var(--blue);
 }
+#plEvidence .evSide:only-child {
+  grid-column: 1 / -1;
+}
 #plEvidence .evSide[aria-current] .badge {
   color: var(--blue);
   background: var(--tintBlue);

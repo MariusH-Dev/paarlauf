@@ -60,17 +60,25 @@
     module.exports = { formatReading, measurementRows }
     return
   }
-  function evidence(attempts) {
+  function evidence(attempts, report) {
     const rows = measurementRows(attempts)
     if (!rows.length) return ''
+    const metal = metalDemo(report)
     const program = attempts
       .filter((a) => a.evaluation)
       .map(({ slot_id, evaluation: e }) => [
         slot_id,
         formatReading('judge_s', e.judge_s),
         formatReading('render_s', e.ram?.render_ns == null ? null : e.ram.render_ns / 1e9),
-        formatReading('cpu_s', e.ram?.cpu_us == null ? null : e.ram.cpu_us / 1e6),
-        formatReading('ram_bytes', e.ram?.peak_rss_kib == null ? null : e.ram.peak_rss_kib * 1024),
+        ...(metal
+          ? [
+              formatReading('gpu_s', e.ram?.gpu_ns == null ? null : e.ram.gpu_ns / 1e9),
+              formatReading('buffer_bytes', e.ram?.buffer_bytes),
+            ]
+          : [
+              formatReading('cpu_s', e.ram?.cpu_us == null ? null : e.ram.cpu_us / 1e6),
+              formatReading('ram_bytes', e.ram?.peak_rss_kib == null ? null : e.ram.peak_rss_kib * 1024),
+            ]),
       ])
     return (
       table(
@@ -79,11 +87,16 @@
         rows
       ) +
       table(
-        'Programm im Docker-Runner',
-        ['ID', 'Prüfzeit', 'Renderzeit', 'CPU-Zeit', 'Spitzen-RAM'],
+        metal ? 'Lichtspur · Apple Metal' : 'Programm im Docker-Runner',
+        metal
+          ? ['ID', 'Prüfzeit', 'Renderzeit', 'GPU-Zeit', 'Metal-Puffer']
+          : ['ID', 'Prüfzeit', 'Renderzeit', 'CPU-Zeit', 'Spitzen-RAM'],
         program
       ) +
-      '<p class="small">Gesamtrate einschließlich Eingabeverarbeitung und Wartezeit. Die Prüfzeit enthält den Start der Container. Renderzeit, CPU-Zeit und Spitzen-RAM stammen aus nativen Aufzeichnungen.</p>'
+      '<p class="small">Gesamtrate einschließlich Eingabeverarbeitung und Wartezeit. ' +
+      (metal
+        ? 'Renderzeit und GPU-Zeit sind Mediane aus drei Durchläufen auf dem Mac.</p>'
+        : 'Die Prüfzeit enthält den Start der Container. Renderzeit, CPU-Zeit und Spitzen-RAM stammen aus nativen Aufzeichnungen.</p>')
     )
   }
   function render(host, request) {
