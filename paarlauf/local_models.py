@@ -26,6 +26,8 @@ def valid_model(name):
 def query(provider, payload, deadline, control):
     require(isinstance(provider, str) and provider in ENDPOINTS, "local provider")
     command = [sys.executable, "-I", str(Path(__file__).with_name("loopback.py")), provider]
+    if deadline == math.inf and payload is not None:
+        command.append("--no-timeout")
     status, output = run_process(command, json.dumps(payload).encode(), deadline, control)
     require(status == 0, "local server")
     response = json.loads(output)

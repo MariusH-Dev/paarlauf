@@ -127,6 +127,22 @@ time.sleep(.35)
         self.assertNotIn("private", str(lines))
         self.assertIn("7 Zeichen", str(lines))
 
+    def test_unlimited_local_model_wait_does_not_change_catalog_or_bounded_queries(self):
+        with patch.object(local_models, "run_process", return_value=(0, b"{}")) as run:
+            for body, deadline, unlimited in (
+                (None, 3, False),
+                ({"model": "test"}, 300, False),
+                ({"model": "test"}, float("inf"), True),
+            ):
+                local_models.query("ollama", body, deadline, None)
+                self.assertEqual("--no-timeout" in run.call_args.args[0], unlimited)
+        with patch("paarlauf.loopback.http.client.HTTPConnection") as factory:
+            response = factory.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b"{}"
+            loopback.request("lmstudio", {"model": "test"}, timeout=None)
+            factory.assert_called_once_with("127.0.0.1", 1234, timeout=None)
+
     def test_local_client_only_uses_fixed_loopback_paths_and_rejects_redirects(self):
         with patch("paarlauf.loopback.http.client.HTTPConnection") as factory:
             connection = factory.return_value

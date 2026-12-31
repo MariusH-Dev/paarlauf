@@ -633,7 +633,13 @@ function setupPair(repos, template = null, enabled = true, ownTask = false) {
       ['Artefakte', 'Der erzeugte Quellcode bleibt pro Variante im lokalen Laufordner gespeichert.'],
       ['Umgebung', p.environment ?? 'Unbekannt'],
       ['Reihenfolge', p.order.join(' → ') + ' · Startwert ' + f.seed.value],
-      ['Je Variante', seconds(budget.wall_s) + ' · ' + (bundle ? '' : usd + ' · ') + tokens],
+      [
+        'Je Variante',
+        (budget.wall_s == null ? 'Kein Zeitlimit' : seconds(budget.wall_s)) +
+          ' · ' +
+          (bundle ? '' : usd + ' · ') +
+          tokens,
+      ],
       [
         review ? 'Lösungsphase' : bundle ? 'Verbrauch' : 'Gesamtbudget',
         bundle ? cost : budget.usd == null ? usd : money(budget.usd * 2) + ' zum API-Tarif',
@@ -681,7 +687,7 @@ function setupPair(repos, template = null, enabled = true, ownTask = false) {
     return {
       ...task,
       ...grader.config(),
-      wall_s: +f.wall_s.value,
+      wall_s: f.wall_s.value === '' ? null : +f.wall_s.value,
       seed: +f.seed.value,
       ...budgetLimits(f.usd.disabled ? '' : f.usd.value, f.tokens.value),
     }

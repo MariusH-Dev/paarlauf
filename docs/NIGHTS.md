@@ -53,6 +53,7 @@ Run `python3 -m paarlauf night plan runs/night.json` to store the draft. The res
 
 ## Limits and recovery
 
+- Set `wall_s` to 1–300 seconds per variant and study. Scheduled work always requires a finite time limit.
 - Reserve all work tokens across providers and all Claude USD allowances up front. The full matrix must fit. Each workflow shares one token allowance across its calls. Source grading uses separate calls without a comparable token cap, so graded copies are excluded. Test-review workflows still work on function tasks.
 - Claude reports estimates. Every other provider needs an explicit allowance in `max_unpriced` counting runs. Its USD cost stays unknown. The USD ceiling covers only priced work. Tokenizers differ. A single response can exceed an allowance. Missing or excessive metered usage stops further dispatch within the entry. Use provider billing controls for hard limits.
 - A night permits 0–3 additional infrastructure checks with delays of 2, 4 and 8 seconds. These apply only to transient preflight failures such as an unavailable Docker daemon or model catalog, an HTTP 5xx or timeout before a study starts. The retry count persists across pauses. No provider request, started study, acceptance rejection or failed isolation check is retried automatically.

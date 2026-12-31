@@ -93,9 +93,9 @@ def collect(response, provider, start):
     return dict(final, model=model, message=message, **metrics)
 
 
-def request(provider, payload):
+def request(provider, payload, *, timeout=300):
     port, listing, chat = ENDPOINTS[provider]
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=300)
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         start = time.monotonic()
         if payload is None:
@@ -116,4 +116,6 @@ def request(provider, payload):
 
 
 if __name__ == "__main__":
-    sys.stdout.buffer.write(request(sys.argv[1], json.load(sys.stdin)))
+    # The parent still polls for cancellation while the model is working.
+    timeout = None if sys.argv[2:] == ["--no-timeout"] else 300
+    sys.stdout.buffer.write(request(sys.argv[1], json.load(sys.stdin), timeout=timeout))

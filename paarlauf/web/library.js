@@ -1,5 +1,7 @@
 'use strict'
 
+const libraryTime = (limit) => (limit == null ? 'Kein Zeitlimit' : 'Zeitlimit ' + limit + ' s')
+
 const measurementOptions = {
   tests: [
     'Funktionstests',
@@ -366,7 +368,7 @@ async function openLibrary() {
             ['Voraussetzungen', entry.requires.join(', ') || 'keine'],
             [
               'Laufzeit pro Variante',
-              'geschätzt ' + entry.runtime_s + ' s, Limit ' + settings.wall_s + ' s',
+              'geschätzt ' + entry.runtime_s + ' s, ' + libraryTime(settings.wall_s),
             ],
             ['ID', entry.id],
           ]) {
@@ -804,11 +806,7 @@ const libraryPage = (() => {
         'Voraussetzungen',
         row.requires?.join(', ') || 'Docker mit isoliertem Runner, Modellzugang'
       )
-      detail(
-        facts,
-        'Agentenzeit',
-        duration(row) + (s.wall_s ? ', Zeitlimit ' + s.wall_s + ' s' : '') + ' pro Variante'
-      )
+      detail(facts, 'Agentenzeit', duration(row) + ', ' + libraryTime(s.wall_s) + ' pro Variante')
       detail(facts, 'Messkriterien', row.criteria?.join(', ') || row.pass)
       detail(
         facts,
@@ -1151,7 +1149,7 @@ const libraryPage = (() => {
           el(
             'p',
             'libHint',
-            'Docker und Modellzugang · Limit ' + row.settings.wall_s + ' s · ' + revision(row)
+            'Docker und Modellzugang · ' + libraryTime(row.settings.wall_s) + ' · ' + revision(row)
           )
         )
         if (row.status === 'Simulation')

@@ -37,6 +37,10 @@ class SeriesTest(unittest.TestCase):
     def start(self, preview):
         return self.call("start", id=preview["id"], confirm=True)
 
+    def test_manual_series_accepts_an_empty_model_time_limit(self):
+        preview = self.call("preview", **dict(self.data, wall_s=None))
+        self.assertEqual(preview["runs"], 12)
+
     def test_preview_frozen_matrix_with_no_side_effects(self):
         result = self.call("preview", **self.data)
         self.assertEqual(len(result["conditions"]), 2)

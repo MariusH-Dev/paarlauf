@@ -22,7 +22,7 @@ When contact is lost, the dashboard shows the last observed status and contact t
 
 ## Budgets
 
-The wall limit is 1–300 seconds per variant and study. Clear the USD or token field to omit that limit. A test review and any repair share the work allowance. Token use is checked after responses. A single response can exceed an allowance. Accounting varies by provider. Only Claude Code reports estimated USD costs here. Unpriced work remains unknown.
+For a manually started series, set 1–300 seconds per variant and study or clear the seconds field to remove the work time limit. [Scheduled nights](NIGHTS.md) require a finite limit. Clear the USD or token field to omit that limit. A test review and any repair share the work allowance. Token use is checked after responses. A single response can exceed an allowance. Accounting varies by provider. Only Claude Code reports estimated USD costs here. Unpriced work remains unknown.
 
 An optional series USD limit requires Claude Code for all work and grading, along with a finite per-run allowance. The sum of allowances must fit before approval. For three variants, two tasks and two rounds at USD 2 each, reserve USD 24 for work. Enabling Claude grading on one task adds six reviews at up to USD 1 each. Missing or excessive charges under a reservation block further dispatch. Use provider billing controls for an enforceable spending limit.
 

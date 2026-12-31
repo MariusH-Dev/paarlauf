@@ -82,7 +82,7 @@
       if (message.includes(' · Codebewertung · ')) return 'Quellcodebewertung'
       if (message.endsWith(' s Arbeitszeit')) return 'Versuch gespeichert'
       if (message.endsWith('prüfen') || message.includes(' · Runde ')) return 'Vorbereitung'
-      if (message.includes(' · Zeitlimit ')) return 'Start'
+      if (message.includes(' · Zeitlimit ') || message.endsWith(' · ohne Zeitlimit')) return 'Start'
       if (job.replay && message.includes(' · Schritt ')) return 'Repository bearbeiten'
     }
     const stage = active?.evaluation?.stages?.at(-1)

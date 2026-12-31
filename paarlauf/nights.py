@@ -69,6 +69,8 @@ def reserve(spec):
         "fresh series",
     )
     require(not any("code_review" in t for t in config["tasks"]), "unmetered source grading")
+    number(config["wall_s"], "scheduled wall time", integer=True, minimum=1)
+    require(config["wall_s"] <= 300, "scheduled wall time")
     number(config["tokens"], "tokens", integer=True, minimum=1)
     number(config["usd"], "usd")
     require(config["usd"] > 0 and config["total_usd"] is None, "USD allowance")

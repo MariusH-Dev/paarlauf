@@ -125,7 +125,7 @@ function programEditor(form, template, enabled, onChange) {
   // Reuse the pair editor's work budgets, independent reviewer and approval step.
   for (const field of settings.querySelectorAll('[data-axis],#localInfo,#strategies')) field.remove()
   settings.querySelector('legend').className = ''
-  settings.querySelector('legend').textContent = 'Arbeitsbudget je Variante'
+  settings.querySelector('legend').textContent = 'Modellbudget je Variante'
   $('#usdLabel').textContent = 'USD nur für Claude · optional'
   const grade = $('#qualityConfig')
   compare.replaceChildren($('#programModels'), settings, grade, $('#programConsent'))
@@ -313,7 +313,7 @@ function programEditor(form, template, enabled, onChange) {
       ],
       [
         'Budget und Freigabe',
-        'Prüfe die Referenz offline in Docker. Modellaufrufe gibst du in der Vorschau separat frei.',
+        'Das Zeitlimit für das Modell ist optional. Die Referenz wird in Docker mit der festgelegten Testlaufzeit geprüft. Modellaufrufe gibst du separat frei.',
         [settings, grade, $('#programConsent'), $('#saveCopy')],
       ],
     ],

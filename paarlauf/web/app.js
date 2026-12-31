@@ -948,7 +948,7 @@ function planView(p) {
         ['Suite', p.suite],
         ['Faktor', factor],
         ['Startrevision', p.base],
-        ['Zeitlimit', seconds(b.wall_s)],
+        ['Zeitlimit', b.wall_s == null ? 'Kein Zeitlimit' : seconds(b.wall_s)],
         [
           crossAgent(p) && c.accounting !== 'tokens-only-unpriced-v1'
             ? 'USD-Limit nur für Claude'

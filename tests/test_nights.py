@@ -80,6 +80,10 @@ class NightTests(unittest.TestCase):
     def state(self, key):
         return self.queue.preview(key)["state"]
 
+    def test_unattended_series_still_requires_finite_wall_time(self):
+        with self.assertRaises(ValueError):
+            self.queue.plan(dict(self.config, wall_s=None))
+
     def test_only_approved_due_entries_run_and_all_rejections_are_final(self):
         draft = self.queue.plan(self.config)
         self.assertEqual(self.queue.due(self.now), [])

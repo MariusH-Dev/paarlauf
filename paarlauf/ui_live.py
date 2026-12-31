@@ -248,7 +248,8 @@ class Live:
             require(type(data["ram_kib"]) is int, "RAM size")
         require(all(isinstance(data[k], str) for k in settings if k in data), "model settings")
         repo = None if data["repo"] is None else self.repo(data["repo"])
-        number(data["wall_s"], "seconds", integer=True)
+        if data["wall_s"] is not None:
+            number(data["wall_s"], "seconds", integer=True, minimum=1)
         require(all(isinstance(data[k], str) for k in FIELDS if k not in ("repo", "wall_s")), "text fields")
         require(all(data[k] in experiment.WORKFLOWS for k in ("a", "b")), "workflows")
         require(

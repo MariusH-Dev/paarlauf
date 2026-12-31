@@ -70,7 +70,8 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
   async function preview(result, back) {
     const c = result.config
     const tasks = [...new Set(result.queue.map((r) => r.task))]
-    const secondsLimit = c.wall_s * result.runs
+    const timeLimit =
+      c.wall_s == null ? 'Kein Zeitlimit' : 'bis ' + num(Math.ceil((c.wall_s * result.runs) / 60)) + ' min'
     host.innerHTML =
       progress(2) +
       '<h2>Prüfen und starten</h2><p class="small">Lokale Vorschau · Noch keine Modellanfrage. Einmalig gültig für höchstens zehn Minuten.</p><div class="row seriesHeading"><h3>' +
@@ -80,9 +81,9 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
       num(result.runs) +
       '</b></div><div>Max. Modellaufrufe<b>' +
       num(result.max_calls) +
-      '</b></div><div>Agentenzeit gesamt<b>bis ' +
-      num(Math.ceil(secondsLimit / 60)) +
-      ' min</b></div><div>Claude inkl. Review<b>' +
+      '</b></div><div>Agentenzeit gesamt<b>' +
+      timeLimit +
+      '</b></div><div>Claude inkl. Review<b>' +
       (!c.contenders.some((v) => v.cli === 'claude-code') &&
       !tasks.some((i) => c.tasks[i].code_review?.provider === 'claude-code')
         ? '–'
@@ -105,8 +106,8 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
         )
         .join('') +
       '<p class="small">Je Variante und Aufgabe · ' +
-      num(c.wall_s) +
-      ' s · ' +
+      (c.wall_s == null ? 'kein Zeitlimit' : seconds(c.wall_s)) +
+      ' · ' +
       (c.tokens == null ? 'kein Tokenlimit' : num(c.tokens) + ' Tokens') +
       (c.contenders.some((v) => v.cli === 'claude-code')
         ? ' · Claude ' + (c.usd == null ? 'ohne USD-Limit' : money(c.usd))
@@ -287,15 +288,15 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
         '<div class="plLine"><button type="button" id="sCopy">A übernehmen</button><select id="sContender" aria-label="Gegenvariante"></select><span id="sDifferences" role="status"></span></div>' +
         '<div id="sVariants"></div><p class="small">A ist die Referenz. Jede Variante erhält dieselben Aufgaben in einer frischen Sitzung. Die Reihenfolge wechselt anhand des Seeds.</p>' +
         '<div id="sChecks"></div><fieldset><legend>Prüfung und Grenzen</legend><label class="sName">Name<input name="seriesName" required maxlength="100"></label>' +
-        field('repeats', 'Wiederholungen', 1, 100) +
-        field('seed', 'Seed', 0, 4294967295) +
-        field('wall_s', 'Sekunden je Lauf', 1, 300) +
+        field('repeats', 'Wiederholungen', 1, 100, true) +
+        field('seed', 'Seed', 0, 4294967295, true) +
+        field('wall_s', 'Sekunden je Lauf · optional', 1, 300) +
         field('tokens', 'Tokens je Lauf', 1) +
         field('usd', 'USD je Claude-Lauf', 0.01) +
         field('total_usd', 'Gesamtbudget in USD', 0.01) +
         '</fieldset><p class="small" id="sBudgetInfo"></p></form>' +
         '<div class="seriesFoot"><button id="sBack" hidden>Zurück</button><span id="sCount" role="status"></span><button id="sNext" class="primary">Varianten wählen</button></div>'
-      function field(key, title, min, max) {
+      function field(key, title, min, max, required = false) {
         return (
           '<label>' +
           title +
@@ -305,7 +306,8 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
           min +
           '" ' +
           (min < 1 ? 'step="any"' : 'step="1"') +
-          (max ? ' required max="' + max + '"' : ' placeholder="Ohne Limit"') +
+          (max == null ? '' : ' max="' + max + '"') +
+          (required ? ' required' : ' placeholder="Ohne Limit"') +
           ' value="' +
           esc(c[key] ?? '') +
           '"></label>'
@@ -378,7 +380,7 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
         f.usd.disabled = !hasClaude
         f.total_usd.disabled = !priced
         $('#sBudgetInfo').textContent =
-          'Leere Kosten- und Tokenfelder bedeuten kein Limit. ' +
+          'Für Zeit, Tokens und Kosten gilt nur dann ein Limit, wenn du einen Wert einträgst. ' +
           (priced
             ? 'Mit Gesamtbudget muss die Summe aller Claude-Limits einschließlich Bewertungen ins Budget passen.'
             : 'Ein Gesamtbudget ist nur mit durchgehend bepreisten Claude-Aufrufen möglich.')
@@ -653,7 +655,8 @@ async function openSeries(id = null, resume = false, seedTasks = []) {
           if (!form.reportValidity()) return
           c.tasks = [...selection].map((e) => e.settings)
           c.name = f.seriesName.value.trim()
-          for (const k of ['repeats', 'seed', 'wall_s']) c[k] = +f[k].value
+          for (const k of ['repeats', 'seed']) c[k] = +f[k].value
+          c.wall_s = f.wall_s.value === '' ? null : f.wall_s.valueAsNumber
           Object.assign(c, budgetLimits(f.usd.disabled ? '' : f.usd.value, f.tokens.value))
           c.total_usd = f.total_usd.disabled || !f.total_usd.value ? null : +f.total_usd.value
           if (c.repeats * selection.size > 500 || selection.size > 64)

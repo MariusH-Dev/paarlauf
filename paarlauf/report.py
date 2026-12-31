@@ -97,7 +97,7 @@ def validate_plan(plan):
     budget = plan["budget"]
     record(budget, "budget", BUDGET)
     for key in BUDGET:
-        if key in ("usd", "tokens") and budget[key] is None:
+        if key in ("usd", "tokens", "wall_s") and budget[key] is None:
             continue
         number(
             budget[key],

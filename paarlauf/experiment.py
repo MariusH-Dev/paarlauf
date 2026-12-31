@@ -143,7 +143,8 @@ def comparison(args):
 
 def prepare(args):
     factor, variants = comparison(args)
-    require(1 <= args.wall_s <= 300, "slot time")
+    if args.wall_s is not None:
+        require(type(args.wall_s) is int and 1 <= args.wall_s <= 300, "slot time")
     if args.usd is not None:
         number(args.usd, "usd")
         require(args.usd > 0, "usd")
@@ -329,10 +330,11 @@ def execute(args, plan, slot, rows, prompt, checks, docker, control):
     rows.append(row)
     persist(path, rows)
     start = time.monotonic()
-    deadline = start + args.wall_s
+    deadline = start + args.wall_s if args.wall_s is not None else float("inf")
 
     usd_limit, token_limit = plan["budget"]["usd"], plan["budget"]["tokens"]
-    emit("PL", f"{slot['id']} · {provider} · {variant['model']} · Zeitlimit {args.wall_s} s")
+    limit = f"Zeitlimit {args.wall_s} s" if args.wall_s is not None else "ohne Zeitlimit"
+    emit("PL", f"{slot['id']} · {provider} · {variant['model']} · {limit}")
 
     def ask(stage, data):
         control()
@@ -431,7 +433,7 @@ def execute(args, plan, slot, rows, prompt, checks, docker, control):
             observations["error"] = str(exc)[:96]
     finally:
         if row["elapsed_s"] is None:
-            row["elapsed_s"] = round(min(args.wall_s, time.monotonic() - start), 6)
+            row["elapsed_s"] = round(min(deadline, time.monotonic()) - start, 6)
         for key, limit in (("cost_usd", usd_limit), ("tokens", token_limit)):
             value = total(calls, key)
             if value is not None and (limit is None or value <= limit):
