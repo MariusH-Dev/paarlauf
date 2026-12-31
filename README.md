@@ -69,6 +69,7 @@ python3 -m paarlauf report examples/plan.v1.json examples/attempts.v1.json --rep
 | --- | --- |
 | Measure a workflow you already run | [Record results](docs/GUIDE.md#plan-your-own-paired-comparison) · [JSON contract and SQLite](docs/CONTRACT.md) |
 | Try a real coding agent | [Providers](docs/SETUP.md) · [Docker checks](docs/RUNNER.md) · [Git snapshots](docs/AGENTS_REPLAY.md) |
+| Test one model or compare two on a 60-second audiovisual demo | [Lichtspur on Apple Silicon](docs/SUITES.md#lichtspur-on-apple-silicon) · Check the GPU offline with `python3 -m paarlauf metal-check` |
 | Compare several variants | [108 editable tasks](docs/LIBRARY.md) · [Series](docs/SERIES.md) · [Paired analysis](docs/LEADERBOARD.md) |
 | Review or share evidence | [Blind votes](docs/ARENA.md) · [Local exports](docs/COMMUNITY.md) · [Regression checks](docs/REGRESSION.md) |
 

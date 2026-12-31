@@ -15,6 +15,12 @@ read its studies, inspect approved source files and authorize work.
 - Use only a trusted local Docker daemon and a reviewed, pinned image for
   [isolated evaluation](docs/RUNNER.md). A full-project snapshot may expose
   all tracked files. Prefer an explicit file list for scoped assignments.
+- [Lichtspur](docs/SUITES.md#lichtspur-on-apple-silicon) builds its bundled
+  Metal worker locally with Clang and runs it outside Docker. Use a trusted
+  checkout and toolchain. The [formula translator](paarlauf/score.py) limits
+  expression size and depth and generates code from allowed operations.
+  Never pipe a submission directly into the worker. Use `metal-check --score`
+  or the dashboard. Recordings can contain flashes or loud audio.
 - Study journals, saved templates, code and recordings are local plaintext.
   Keep them out of source control and synced folders. Optional [request
   diagnostics](docs/CLAUDE_ANALYZER.md) write separate plaintext files under

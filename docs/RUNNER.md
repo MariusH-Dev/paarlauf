@@ -59,6 +59,8 @@ Start with the [preview](GUIDE.md#compare-coding-agents-on-a-git-file). Use a tr
 
 The CLI defaults to `--usd 1 --tokens 100000`. Use a positive amount or `none` for each flag. For example, `--usd none --tokens 500000` removes the estimated Claude dollar allowance and caps each variant at 500,000 tokens. In the dashboard, clear either field to disable that limit. Saved templates preserve blank fields. Review the effective settings before confirming.
 
+For manual dashboard runs of functions, programs, recordings and series, set 1–300 seconds per variant or clear the seconds field to remove the work time limit. The evaluator keeps its own deadlines. Closing the tab leaves the job running. Use **Abbrechen** to stop it. [Scheduled nights](NIGHTS.md) require a finite work time limit.
+
 For capped Claude calls the remaining allowance is passed to the CLI. With no USD cap the controller omits that argument. Token limits apply across work calls in a variant and are checked after each answer. A single answer can overrun a limit. Disabling a limit leaves usage recording, timeouts, the number of calls and provider restrictions in place. Optional source grading is accounted for separately.
 
 ## Claude Code and Codex

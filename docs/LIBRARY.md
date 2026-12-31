@@ -12,7 +12,9 @@ Check tasks to prepare a [series](SERIES.md). The selection survives filter and 
 
 In **Klassische Ansicht**, use **Benchmark-Bibliothek** and expand **Schwierigkeit** on a card. Choose **Übernehmen** to edit the task. Changing the view requires no migration of stored studies or templates.
 
-The 108 built-in tasks include three [native recording tasks](SUITES.md#local-ram-demos) and 105 JavaScript functions. Nine functions and the three recording prompts adapt publicly described tasks. Those cards link to the original inspiration. Paarlauf supplies 96 additional tasks.
+**Lichtspur · Mac-GPU** opens three [Apple Silicon tasks](SUITES.md#lichtspur-on-apple-silicon) for one model or two variants. These run separately from the series, scheduling and template export tools.
+
+The 108 editable built-in tasks include three [native recording tasks](SUITES.md#local-ram-demos) and 105 JavaScript functions. Nine functions and the three recording prompts adapt publicly described tasks. Those cards link to the original inspiration. Paarlauf supplies 96 additional tasks.
 
 - **Debugging** provides a faulty implementation. Try the date validator to compare how variants handle leap years, invalid dates and empty inputs.
 - **Refactoring** provides working code. The evaluator checks whether behavior is preserved. To assess structure or readability, enable **Quellcodebewertung** and specify your own rules. Inspect complexity-sensitive changes in the code explorer. Output checks alone cannot prove running time or algorithmic complexity.

@@ -24,6 +24,7 @@ Use **Einrichtung** for providers and hardware, **Neuer Vergleich** for reposito
 | --- | --- |
 | [Einrichtung](SETUP.md) | Detect CLIs and installed local models. Save two defaults for new series. Explicitly approved connectivity probes can incur charges. |
 | [Hardware & Messung](HARDWARE.md) | Record a host profile before a series and take a CPU and memory sample. Inspect inference and program timings separately under **Durchläufe**. |
+| [Lichtspur](SUITES.md#lichtspur-on-apple-silicon) | Choose **Neuer Vergleich → Lichtspur · Metal** to render a minute of animation and sound on an Apple Silicon GPU with one model or two variants. |
 | [Repository-Agenten](AGENTS_REPLAY.md) | Select a pre-fix commit and allowlisted files. Compare edits, shell tests, optional skills, instructions and independent review against held-out checks. |
 | [Benchmark-Nächte](NIGHTS.md) | Save model profiles, draft a UTC window and review the total allowance. A live-enabled server processes approved entries even after a restart. |
 | [Community](COMMUNITY.md) | Inspect versioned local collections or download one from a pinned GitHub commit. Export minimized HTML and JSON to local files. Publishing is manual. |

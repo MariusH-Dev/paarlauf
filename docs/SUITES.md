@@ -2,6 +2,25 @@
 
 **Recorded evidence profiles.** Use a versioned definition per task. Keep task inputs, environment, scoring rubric and evaluation recordings traceable. An external result is evidence about its original setup. Rebuild and remeasure it locally before calling it a local replay.
 
+## Lichtspur on Apple Silicon
+
+Can a model turn 4 KiB of formulas into a minute of fireflies over a lake, with sound that follows the motion? Lichtspur runs on a Mac with Apple Silicon, native arm64 Python 3.11+, Metal and the Xcode Command Line Tools. If the tools are missing, install them with `xcode-select --install`. Docker is unnecessary for this suite.
+
+```sh
+python3 -m paarlauf metal-check
+python3 -m paarlauf ui --library --port 0 --workspace runs/lichtspur
+```
+
+The first command checks the GPU offline with a built-in test signal. Look for `"status": "ok"`, `"movement": true` and `"sound": true` in the JSON. To measure a local UTF-8 formula file, run `python3 -m paarlauf metal-check --score solution.txt --kib 4`. Both checks work without a model account.
+
+The second command enables live runs. [Configure a provider](SETUP.md) and skip the Docker check for this suite. Open **Neuer Vergleich → Lichtspur · Metal**. Choose **Solo · ein Modell** or **Vergleich · zwei Varianten**. Select Glühwürmchen (4 KiB), Hafenstadt (16 KiB) or Polarnacht (64 KiB). Check recipients and costs in **Vorschau** before approval. Each variant gets one model call. Clear **Sekunden** to remove the model time limit. Shader compilation and three renders share a separate 30-second worker deadline.
+
+The size limit counts UTF-8 source bytes, including spaces and comments. Open **Formelsprache und Startvorlage ansehen** to inspect the two sections. `[image]` defines `r`, `g` and `b` from position and time. `[audio]` defines amplitude `a` from time. Paarlauf [validates scalar expressions](../SECURITY.md) and generates two functions for a fixed [Metal worker](../paarlauf/metal_worker.m). The language excludes loops, imports and arbitrary shaders. Oversize or invalid submissions skip rendering.
+
+The GPU renders each valid submission three times at 128 × 72 with 16 samples per pixel, 15 fps and 12 kHz mono sound. Render time includes submission and waiting for completion. GPU time sums Metal command execution intervals. Paarlauf reports the median of each separately, plus shader build time and the bytes allocated for the image and audio buffers. Total GPU memory use and real-time playback performance remain unknown.
+
+In every second of the final capture at least one frame must change and the 16-bit audio sample range must reach 256. Choose **Aufnahme ansehen** or **Aufnahmen vergleichen** to judge the composition and synchronization yourself. For two clips, switch audio on the shared timeline. Compare timings on the same Mac under similar load. The [CPU tasks](#local-ram-demos) use a different language and size rule.
+
 ## MorphDemo reference
 
 The Morpheus Tutorials publishes [the project and raw workspaces](https://github.com/TheMorpheus407/morphdemo-benchmark). Pin the [specification v1.1](https://github.com/TheMorpheus407/morphdemo-benchmark/blob/a50920019b9c9b37ef7849211caca90f3c05877f/SPEC.md), [starting prompt](https://github.com/TheMorpheus407/morphdemo-benchmark/blob/a50920019b9c9b37ef7849211caca90f3c05877f/prompt.txt) and [host description](https://github.com/TheMorpheus407/morphdemo-benchmark/blob/a50920019b9c9b37ef7849211caca90f3c05877f/ENVIRONMENT.json) together. Only provide those task inputs to candidates. Keep published solutions out of their workspace. Record possible prior exposure to public solutions.

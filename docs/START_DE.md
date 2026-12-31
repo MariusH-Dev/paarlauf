@@ -41,4 +41,24 @@ braucht es eigene Aufgaben, identische Prüfbedingungen und bisher unbekannte
 Testfälle. [Versuchsaufbau](DESIGN.md) und [Handbuch](GUIDE.md) erklären die
 nächsten Schritte auf Englisch.
 
+## Eine Minute Bild und Ton auf der Mac-GPU
+
+Für **Lichtspur** brauchst du einen Mac mit Apple Silicon, Python für arm64
+und die Xcode Command Line Tools. Der erste Befehl prüft die GPU offline
+mit einem Testsignal. Der zweite öffnet die Oberfläche für echte Modellaufrufe.
+
+```sh
+python3 -m paarlauf metal-check
+python3 -m paarlauf ui --library --port 0 --workspace runs/lichtspur
+```
+
+Wähle unter **Neuer Vergleich → Lichtspur · Metal** ein Modell für einen
+Solo-Lauf oder zwei Varianten für einen Vergleich. Je nach Aufgabe stehen
+4, 16 oder 64 KiB für die Formeln zur Verfügung. Prüfe Modell und Kosten in
+der Vorschau. Ein leeres Sekundenfeld hebt das Zeitlimit für das Modell auf.
+
+Die GPU rendert jede gültige Lösung dreimal. Paarlauf [misst die Zeiten](SUITES.md#lichtspur-on-apple-silicon)
+und prüft für jede Sekunde der letzten Aufnahme, ob sich Bild und Ton ändern.
+Wie gut beides zusammenpasst, beurteilst du beim Abspielen.
+
 [Zur Projektübersicht](../README.md) · [Umgang mit Daten](../SECURITY.md) · [MIT-Lizenz](../LICENSE)
